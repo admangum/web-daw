@@ -3,9 +3,8 @@ import { Timeline } from "./components/timeline/Timeline";
 import { TimeRulerSpacer } from "./components/timeline/TimeRulerSpacer";
 import { TrackHeader } from "./components/track/TrackHeader";
 import { TransportBar } from "./components/transport/TransportBar";
-import { useShortcuts } from "./hooks";
-import { defaultShortcuts } from "./shortcuts";
-import { useProjectStore } from "./stores/useProjectStore";
+import { defaultShortcuts, useShortcuts } from "./shortcuts";
+import { useProjectStore } from "./stores/use-project-store";
 
 function App() {
   const tracks = useProjectStore((s) => s.tracks);

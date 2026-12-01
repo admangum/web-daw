@@ -37,11 +37,11 @@ web-daw/
 │       │   │                #   timeline/ (Timeline, TimeRuler, TimeRulerSpacer, Playhead, constants)
 │       │   │                #   track/ (TrackHeader, TrackLane, TrackInstrumentSelector)
 │       │   │                #   clip/ (Clip, ClipEditor), piano/, grid/, sound/, transport/
-│       │   ├── engine/      # engine singleton, sync.ts adapter (bufferCache.ts and synth.ts are currently unused)
-│       │   ├── hooks/       # usePixels, usePressAndHold, useShortcuts
+│       │   ├── engine/      # engine singleton, sync.ts adapter (buffer-cache.ts and synth.ts are currently unused)
+│       │   ├── hooks/       # usePixels, usePressAndHold
 │       │   ├── instruments/ # instrument catalog and bundled samples
-│       │   ├── shortcuts/   # keyboard shortcut definitions and key matching
-│       │   ├── stores/      # Zustand stores (useProjectStore, useTransportStore, useUIStore)
+│       │   ├── shortcuts/   # keyboard shortcut definitions, key matching and the useShortcuts hook
+│       │   ├── stores/      # Zustand stores (useProjectStore, useTransportStore, useUIStore), one kebab-case file each
 │       │   ├── util/        # cx, snapToBeat, cssVars
 │       │   ├── ui/          # Low level UI building blocks
 │       │   │   └── icons/   # svg/ is the source; components/ and index.ts are generated (scripts/icons, runs in vite dev or `pnpm --filter daw icons`)
@@ -201,7 +201,8 @@ Pressing and holding a `Clip` (`usePressAndHold`) opens `ClipEditor` in a Radix 
 - Imports across folders use the `@/` alias (`@/*` → `src/*`); imports within the same folder stay relative (`./`).
 - Import order is enforced by `@ianvs/prettier-plugin-sort-imports` (configured in the root `.prettierrc.json`): Node built-ins, React, third party, `@/`, then relative. Run `pnpm format`, or save with Prettier as the formatter.
 - `oxlint` enforces type-only imports (`import type`), named React imports (no `import React`) and the React hooks rules, including `exhaustive-deps`.
-- Barrels (`index.ts`) exist for `ui`, `util`, `hooks` and `shortcuts`.
+- File names: components are PascalCase (`TrackLane.tsx`); every other module is kebab-case (`use-project-store.ts`, `snap-to-beat.ts`, `cx.ts`). Util files are named after what they export.
+- Barrels (`index.ts`) exist for `ui`, `util`, `hooks` and `shortcuts` (the public entry of the shortcuts feature, including `useShortcuts`). Elsewhere, import the file directly. Modules that don't need the engine, such as `shortcuts/use-shortcuts.ts`, are imported by their file path in tests so the barrel doesn't pull the engine singleton in.
 - Tests live in `__tests__/` next to the code. They run under Vitest with jsdom; hooks are tested with `react-dom/client` and `act`, not a testing library.
 
 ### Persistence

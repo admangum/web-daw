@@ -1,4 +1,4 @@
-import { useUIStore } from "@/stores/useUIStore";
+import { useUIStore } from "@/stores/use-ui-store";
 import { TIMELINE_WIDTH_SECONDS } from "./constants";
 
 export function TimeRuler() {

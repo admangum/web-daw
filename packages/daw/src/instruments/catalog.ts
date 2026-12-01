@@ -1,5 +1,5 @@
 import type { InstrumentDefinition } from "audio-engine";
-import DrumKitA from "./drum-machine/kit-a";
+import { kitA } from "./drum-machine/kit-a";
 
 const INSTRUMENTS: [string, InstrumentDefinition][] = [
   [
@@ -8,7 +8,7 @@ const INSTRUMENTS: [string, InstrumentDefinition][] = [
       name: "Drum Kit Alpha",
       kind: "sampler",
       options: {
-        sampleURLMap: DrumKitA,
+        sampleURLMap: kitA,
       },
     },
   ],
@@ -40,7 +40,7 @@ export const INSTRUMENT_MAP: Map<InstrumentID, InstrumentDefinition> = new Map(I
 /**
  * List of instruments for use in selectboxes
  */
-export const items = INSTRUMENTS.map(([value, meta]) => ({ value, label: meta.name }));
+export const instrumentOptions = INSTRUMENTS.map(([value, meta]) => ({ value, label: meta.name }));
 
 export function getInstrumentDef(id: InstrumentID = DEFAULT_INSTRUMENT_ID) {
   return INSTRUMENT_MAP.get(id) as InstrumentDefinition;

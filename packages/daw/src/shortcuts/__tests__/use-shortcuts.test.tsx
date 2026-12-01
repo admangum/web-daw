@@ -1,8 +1,8 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useShortcuts } from "@/hooks/use-shortcuts";
 import type { Shortcut } from "@/shortcuts/types";
+import { useShortcuts } from "@/shortcuts/use-shortcuts";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

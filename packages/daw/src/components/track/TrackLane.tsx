@@ -5,8 +5,8 @@ import { TIMELINE_WIDTH_SECONDS } from "@/components/timeline/constants";
 import * as Sync from "@/engine/sync";
 import { usePixels } from "@/hooks";
 import type { ClipData, TrackData } from "@/stores/types";
-import { useProjectStore } from "@/stores/useProjectStore";
-import { useUIStore } from "@/stores/useUIStore";
+import { useProjectStore } from "@/stores/use-project-store";
+import { useUIStore } from "@/stores/use-ui-store";
 import { snapToBeat } from "@/util";
 
 interface Props {

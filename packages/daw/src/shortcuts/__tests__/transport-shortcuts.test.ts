@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as Sync from "@/engine/sync";
 import { transportShortcuts } from "@/shortcuts/transport-shortcuts";
-import { useTransportStore } from "@/stores/useTransportStore";
+import { useTransportStore } from "@/stores/use-transport-store";
 
 vi.mock("@/engine/sync", () => ({ play: vi.fn(), pause: vi.fn(), stop: vi.fn() }));
 

@@ -1,5 +1,5 @@
 import { pause, play, stop } from "@/engine/sync";
-import { useTransportStore } from "@/stores/useTransportStore";
+import { useTransportStore } from "@/stores/use-transport-store";
 import type { Shortcut } from "./types";
 
 const isPlaying = () => useTransportStore.getState().isPlaying;

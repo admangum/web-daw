@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cx } from "@/util/combine-classname";
+import { cx } from "@/util/cx";
 
 describe("cx", () => {
   it("joins class names with a single space", () => {

@@ -2,7 +2,7 @@ import { Grid } from "@/components/grid/Grid";
 import { GridRow } from "@/components/grid/GridRow";
 import { TrackLane } from "@/components/track/TrackLane";
 import { usePixels } from "@/hooks";
-import { useProjectStore } from "@/stores/useProjectStore";
+import { useProjectStore } from "@/stores/use-project-store";
 import { Playhead } from "./Playhead";
 import { TimeRuler } from "./TimeRuler";
 

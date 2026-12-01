@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef } from "react";
 import { getTransportPosition } from "@/engine/sync";
-import { useUIStore } from "@/stores/useUIStore";
+import { useUIStore } from "@/stores/use-ui-store";
 
 /**
  * Reads AudioContext.currentTime directly via a requestAnimationFrame loop

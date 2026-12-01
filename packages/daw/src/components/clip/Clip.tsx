@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { usePressAndHold } from "@/hooks";
 import type { ClipData } from "@/stores/types";
-import { useUIStore } from "@/stores/useUIStore";
+import { useUIStore } from "@/stores/use-ui-store";
 import { Dialog } from "@/ui";
 import { ClipContent } from "./ClipContent";
 import { ClipEditor } from "./ClipEditor";

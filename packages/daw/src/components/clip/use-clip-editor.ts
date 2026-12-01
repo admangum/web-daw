@@ -1,8 +1,8 @@
 import { useRef } from "react";
 import { getTransportPosition, seek } from "@/engine/sync";
 import type { ClipData } from "@/stores/types";
-import { useTransportStore } from "@/stores/useTransportStore";
-import { useUIStore } from "@/stores/useUIStore";
+import { useTransportStore } from "@/stores/use-transport-store";
+import { useUIStore } from "@/stores/use-ui-store";
 
 /**
  * Open/close choreography for a clip's editor: selecting the clip's track,
