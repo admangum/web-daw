@@ -1,12 +1,12 @@
-import React, { useMemo } from "react";
+import { useMemo, type ComponentProps } from "react";
 import type { ClipData } from "@/stores/types";
 import { useUIStore } from "@/stores/useUIStore";
-import { SOUND_RECT_HEIGHT, layoutSounds } from "./util/preview-layout";
+import { layoutSounds, SOUND_RECT_HEIGHT } from "./util/preview-layout";
 
 // Matches the `h-18` class applied to the clip in Clip.tsx.
 const CLIP_HEIGHT = 72;
 
-interface Props extends React.ComponentProps<"div"> {
+interface Props extends ComponentProps<"div"> {
   clip: ClipData;
 }
 export function ClipContent({ clip, ...props }: Props) {

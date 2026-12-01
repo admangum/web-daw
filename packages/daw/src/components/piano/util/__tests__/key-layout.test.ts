@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { KEY_HEIGHT, NOTES_TOP_DOWN } from "@/components/piano/constants";
 import {
   isBlackKey,
   isC,
@@ -7,7 +8,6 @@ import {
   octave,
   scrollTopForNote,
 } from "@/components/piano/util/key-layout";
-import { KEY_HEIGHT, NOTES_TOP_DOWN } from "@/components/piano/constants";
 
 describe("key layout", () => {
   it("names notes with middle C as C4", () => {

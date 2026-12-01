@@ -1,8 +1,8 @@
+import type { SampleURLMap } from "audio-engine";
+import clap from "./clap-01.wav";
+import hihat from "./hihat-closed-01.wav";
 import kick from "./kick-02.wav";
 import snare from "./snare-02.wav";
-import hihat from "./hihat-closed-01.wav";
-import clap from "./clap-01.wav";
-import type { SampleURLMap } from "audio-engine";
 
 export default {
   C3: kick,

@@ -1,5 +1,5 @@
+import type { CSSProperties, MouseEvent, PropsWithChildren } from "react";
 import { cx } from "@/util";
-import { type CSSProperties, type PropsWithChildren, type MouseEvent } from "react";
 
 interface Props extends PropsWithChildren {
   id: string;

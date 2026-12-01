@@ -1,7 +1,7 @@
-import { Select } from "@/ui";
 import { setTrackInstrument } from "@/engine/sync";
 import { items } from "@/instruments/catalog";
 import type { TrackData } from "@/stores/types";
+import { Select } from "@/ui";
 
 interface Props {
   track: TrackData;

@@ -1,6 +1,6 @@
 import { Fill } from "@/ui/icons";
-import { ButtonBase, type IconButtonProps } from "./ButtonBase";
 import { cx } from "@/util";
+import { ButtonBase, type IconButtonProps } from "./ButtonBase";
 
 export function ButtonRecord({ className, ...props }: IconButtonProps) {
   return (

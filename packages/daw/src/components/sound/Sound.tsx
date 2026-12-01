@@ -1,4 +1,4 @@
-import { type MouseEvent } from "react";
+import type { MouseEvent } from "react";
 import type { SoundData } from "@/stores/types";
 
 interface Pos {

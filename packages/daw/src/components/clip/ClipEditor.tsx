@@ -1,19 +1,19 @@
 import { useCallback, useState, type CSSProperties, type MouseEvent } from "react";
 import { noteToMidiNote, type MidiNote } from "audio-engine";
-import * as Sync from "@/engine/sync";
-import type { ClipData, SoundData } from "@/stores/types";
-import { TimeRulerSpacer } from "@/components/TimeRulerSpacer";
-import { TimeRuler } from "@/components/Timeline";
-import { Keyboard } from "@/components/piano/Keyboard";
-import { KEY_HEIGHT, NOTES_TOP_DOWN } from "@/components/piano/constants";
 import { Grid } from "@/components/grid/Grid";
+import { GridRow } from "@/components/grid/GridRow";
+import { KEY_HEIGHT, NOTES_TOP_DOWN } from "@/components/piano/constants";
+import { Keyboard } from "@/components/piano/Keyboard";
+import { scrollTopForNote } from "@/components/piano/util/key-layout";
+import { Playhead } from "@/components/Playhead";
+import { Sound } from "@/components/sound/Sound";
+import { TimeRuler } from "@/components/Timeline";
+import { TimeRulerSpacer } from "@/components/TimeRulerSpacer";
+import * as Sync from "@/engine/sync";
+import { usePixels } from "@/hooks";
+import type { ClipData, SoundData } from "@/stores/types";
 import { Button } from "@/ui";
 import { snapToBeat } from "@/util";
-import { scrollTopForNote } from "@/components/piano/util/key-layout";
-import { GridRow } from "@/components/grid/GridRow";
-import { Sound } from "@/components/sound/Sound";
-import { Playhead } from "@/components/Playhead";
-import { usePixels } from "@/hooks";
 
 interface Props {
   clip: ClipData;

@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { optimize, type CustomPlugin } from "svgo";
 import { transform, type ConfigPlugin } from "@svgr/core";
 import jsxModule from "@svgr/plugin-jsx";
 import prettier from "prettier";
+import { optimize, type CustomPlugin } from "svgo";
 
 const ICONS_DIR = path.resolve(import.meta.dirname, "../../src/ui/icons");
 export const SVG_DIR = path.join(ICONS_DIR, "svg");
