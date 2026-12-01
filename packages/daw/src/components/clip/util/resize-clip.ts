@@ -39,7 +39,13 @@ export function resizeClip({
 }: ResizeClipOptions): ClipBounds {
   const beatSeconds = pixelsPerBeat / pixelsPerSecond;
   const snap = (time: number) =>
-    snapToBeat({ clientX: time * pixelsPerSecond, rectLeft: 0, pixelsPerBeat, pixelsPerSecond });
+    snapToBeat({
+      clientX: time * pixelsPerSecond,
+      rectLeft: 0,
+      pixelsPerBeat,
+      pixelsPerSecond,
+      snapMethod: "round",
+    });
   const endTime = startTime + duration;
 
   if (edge === "right") {

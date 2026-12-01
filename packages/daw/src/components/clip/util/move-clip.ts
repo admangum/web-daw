@@ -30,6 +30,7 @@ export function moveClip({
     rectLeft: 0,
     pixelsPerBeat,
     pixelsPerSecond,
+    snapMethod: "round",
   });
   // The latest start that still fits, rounded down so it stays on a beat.
   const latestStart =

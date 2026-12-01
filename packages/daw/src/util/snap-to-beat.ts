@@ -4,6 +4,7 @@ interface SnapToBeatOptions {
   rectLeft: number;
   pixelsPerBeat: number;
   pixelsPerSecond: number;
+  snapMethod?: "floor" | "round";
 }
 
 /**
@@ -15,7 +16,8 @@ export function snapToBeat({
   rectLeft,
   pixelsPerBeat,
   pixelsPerSecond,
+  snapMethod = "round",
 }: SnapToBeatOptions): number {
-  const x = Math.round((clientX - rectLeft) / pixelsPerBeat) * pixelsPerBeat;
+  const x = Math[snapMethod]((clientX - rectLeft) / pixelsPerBeat) * pixelsPerBeat;
   return x / pixelsPerSecond;
 }
