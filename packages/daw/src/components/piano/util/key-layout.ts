@@ -1,9 +1,9 @@
 import {
-  MIDI_NOTE_COUNT,
-  MAX_MIDI_NOTE,
-  KEY_HEIGHT,
-  NOTE_NAMES,
   BLACK_KEY_PITCH_CLASSES,
+  KEY_HEIGHT,
+  MAX_MIDI_NOTE,
+  MIDI_NOTE_COUNT,
+  NOTE_NAMES,
 } from "@/components/piano/constants";
 
 /** Middle C (60) is C4, so note 0 is C-1. */

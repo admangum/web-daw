@@ -1,5 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { MidiNote } from "audio-engine";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { engine } from "@/engine/engine";
+import { addSoundAt, removeSound, seek, setTrackInstrument, stop } from "@/engine/sync";
+import type { ClipData, SoundData, TrackData } from "@/stores/types";
+import { useProjectStore } from "@/stores/useProjectStore";
+import { useTransportStore } from "@/stores/useTransportStore";
+import { useUIStore } from "@/stores/useUIStore";
 
 vi.mock("@/engine/engine", () => ({
   engine: {
@@ -9,13 +15,6 @@ vi.mock("@/engine/engine", () => ({
     transport: { seek: vi.fn(), getPosition: vi.fn(() => 0) },
   },
 }));
-
-import { engine } from "@/engine/engine";
-import { useProjectStore } from "@/stores/useProjectStore";
-import { useTransportStore } from "@/stores/useTransportStore";
-import { useUIStore } from "@/stores/useUIStore";
-import type { ClipData, SoundData, TrackData } from "@/stores/types";
-import { addSoundAt, removeSound, seek, setTrackInstrument, stop } from "@/engine/sync";
 
 const MIDI_C4 = 60 as MidiNote;
 

@@ -1,17 +1,16 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useClipEditor } from "@/components/clip/use-clip-editor";
+import * as Sync from "@/engine/sync";
+import type { ClipData } from "@/stores/types";
+import { useTransportStore } from "@/stores/useTransportStore";
+import { useUIStore } from "@/stores/useUIStore";
 
 vi.mock("@/engine/sync", () => ({
   getTransportPosition: vi.fn(() => 0),
   seek: vi.fn(),
 }));
-
-import * as Sync from "@/engine/sync";
-import type { ClipData } from "@/stores/types";
-import { useTransportStore } from "@/stores/useTransportStore";
-import { useUIStore } from "@/stores/useUIStore";
-import { useClipEditor } from "@/components/clip/use-clip-editor";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

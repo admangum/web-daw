@@ -1,5 +1,5 @@
+import type { PropsWithChildren } from "react";
 import { cx } from "@/util";
-import { type PropsWithChildren } from "react";
 
 interface Props extends PropsWithChildren {
   className?: string;

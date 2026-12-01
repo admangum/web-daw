@@ -1,11 +1,11 @@
+import { ChannelRack } from "./components/ChannelRack";
 import { Timeline } from "./components/Timeline";
 import { TimeRulerSpacer } from "./components/TimeRulerSpacer";
-import { ChannelRack } from "./components/ChannelRack";
 import { TrackHeader } from "./components/TrackHeader";
 import { TransportBar } from "./components/transport/TransportBar";
-import { useProjectStore } from "./stores/useProjectStore";
 import { useShortcuts } from "./hooks";
 import { defaultShortcuts } from "./shortcuts";
+import { useProjectStore } from "./stores/useProjectStore";
 
 function App() {
   const tracks = useProjectStore((s) => s.tracks);

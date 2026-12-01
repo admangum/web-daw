@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { ClipData, SoundData } from "@/stores/types";
 import {
+  layoutSounds,
   MIN_ROW_GAP,
   PREVIEW_PADDING,
   SOUND_RECT_HEIGHT,
   SOUND_RECT_MIN_WIDTH,
-  layoutSounds,
 } from "@/components/clip/util/preview-layout";
+import type { ClipData, SoundData } from "@/stores/types";
 
 const HEIGHT = 72;
 const PPS = 100;

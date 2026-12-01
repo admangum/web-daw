@@ -1,7 +1,7 @@
-import React from "react";
+import type { CSSProperties } from "react";
 
 type CSSVars = Record<`--${string}`, string | number | undefined>;
 
-export function cssVars(vars: CSSVars): React.CSSProperties {
-  return vars as React.CSSProperties;
+export function cssVars(vars: CSSVars): CSSProperties {
+  return vars as CSSProperties;
 }

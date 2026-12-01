@@ -1,12 +1,12 @@
+import type { MouseEvent } from "react";
 import { useShallow } from "zustand/react/shallow";
 import * as Sync from "@/engine/sync";
+import { usePixels } from "@/hooks";
+import type { ClipData, TrackData } from "@/stores/types";
 import { useProjectStore } from "@/stores/useProjectStore";
 import { useUIStore } from "@/stores/useUIStore";
-import type { ClipData, TrackData } from "@/stores/types";
-import React from "react";
-import { Clip } from "./clip/Clip";
-import { usePixels } from "@/hooks";
 import { snapToBeat } from "@/util";
+import { Clip } from "./clip/Clip";
 
 export const TIMELINE_WIDTH_SECONDS = 60;
 
@@ -19,7 +19,7 @@ export function TrackLane({ track, ...props }: Props) {
   const { pixelsPerBeat, pixelsPerSecond } = usePixels();
   const clips = useProjectStore(useShallow((s) => s.clips.filter((c) => c.trackId === track.id)));
 
-  const onClick = (e: React.MouseEvent) => {
+  const onClick = (e: MouseEvent) => {
     // Only proceed if the lane itself was clicked. Clicking anything
     // already in the lane (like a clip) should not be handled here.
     if (e.target !== e.currentTarget) {

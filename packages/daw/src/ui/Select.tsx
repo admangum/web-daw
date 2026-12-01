@@ -1,8 +1,9 @@
-import { cx } from "@/util";
+import type { ComponentPropsWithRef } from "react";
 import { Select as S } from "radix-ui";
-import React from "react";
+import { cx } from "@/util";
+
 interface Props extends Omit<
-  React.ComponentPropsWithRef<typeof S.Trigger>,
+  ComponentPropsWithRef<typeof S.Trigger>,
   "value" | "children" | "defaultValue"
 > {
   placeholder: string;

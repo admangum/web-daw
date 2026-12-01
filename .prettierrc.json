@@ -11,7 +11,15 @@
     {
       "files": ["packages/daw/**/*"],
       "options": {
-        "plugins": ["prettier-plugin-tailwindcss"]
+        "plugins": ["@ianvs/prettier-plugin-sort-imports", "prettier-plugin-tailwindcss"],
+        "importOrder": [
+          "<BUILTIN_MODULES>",
+          "^react(-dom)?(/.*)?$",
+          "<THIRD_PARTY_MODULES>",
+          "^@/(.*)$",
+          "^[.]"
+        ],
+        "importOrderTypeScriptVersion": "6.0.0"
       }
     }
   ]

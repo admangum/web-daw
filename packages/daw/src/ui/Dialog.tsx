@@ -1,8 +1,8 @@
+import type { ComponentPropsWithRef, PropsWithChildren } from "react";
 import { Dialog as D } from "radix-ui";
-import type { PropsWithChildren } from "react";
 import { cx } from "@/util";
 
-interface Props extends React.ComponentPropsWithRef<"div"> {
+interface Props extends ComponentPropsWithRef<"div"> {
   portalContainer?: Element | DocumentFragment | null | undefined;
 }
 function DialogContent({

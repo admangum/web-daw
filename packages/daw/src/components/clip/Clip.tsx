@@ -1,10 +1,10 @@
-import { Dialog } from "@/ui";
-import type { ClipData } from "@/stores/types";
 import { useState } from "react";
 import { usePressAndHold } from "@/hooks";
-import { ClipEditor } from "./ClipEditor";
+import type { ClipData } from "@/stores/types";
 import { useUIStore } from "@/stores/useUIStore";
+import { Dialog } from "@/ui";
 import { ClipContent } from "./ClipContent";
+import { ClipEditor } from "./ClipEditor";
 import { useClipEditor } from "./use-clip-editor";
 
 interface Pos {

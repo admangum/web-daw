@@ -1,8 +1,8 @@
-import { memo, useMemo, useRef, useState } from "react";
+import { memo, useMemo, useRef, useState, type PointerEvent } from "react";
+import type { MidiNote } from "audio-engine";
 import { cx } from "@/util";
 import { KEY_HEIGHT, MIDI_NOTE_COUNT, NOTES_TOP_DOWN } from "./constants";
 import { isBlackKey, isC, noteName } from "./util/key-layout";
-import type { MidiNote } from "audio-engine";
 
 interface KeyboardProps {
   /** Called with the key's MIDI note when it is pressed. */
@@ -46,7 +46,7 @@ export function Keyboard({
     if (note !== null) onKeyPress?.(note);
   }
 
-  function handlePointerDown(e: React.PointerEvent<HTMLDivElement>) {
+  function handlePointerDown(e: PointerEvent<HTMLDivElement>) {
     if (e.button !== 0) return;
     const note = noteFromElement(e.target as Element);
     if (note === null) return;
@@ -54,14 +54,14 @@ export function Keyboard({
     hold(note);
   }
 
-  function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
+  function handlePointerMove(e: PointerEvent<HTMLDivElement>) {
     if (heldRef.current === null) return;
     // With pointer capture the event target is always the container, so hit-test instead.
     const note = noteFromElement(document.elementFromPoint(e.clientX, e.clientY));
     if (note !== null) hold(note);
   }
 
-  function handlePointerEnd(e: React.PointerEvent<HTMLDivElement>) {
+  function handlePointerEnd(e: PointerEvent<HTMLDivElement>) {
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);
     }

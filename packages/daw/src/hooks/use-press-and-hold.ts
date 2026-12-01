@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef, type PointerEvent } from "react";
 
 const DEFAULT_THRESHOLD_MILLISECONDS = 250;
 
@@ -13,7 +13,7 @@ interface Options {
 }
 
 export function usePressAndHold(
-  onPressAndHold: (event: React.PointerEvent) => void,
+  onPressAndHold: (event: PointerEvent) => void,
   { threshold = DEFAULT_THRESHOLD_MILLISECONDS }: Options = {}
 ) {
   const timer = useRef<number | null>(null);
@@ -32,7 +32,7 @@ export function usePressAndHold(
 
   useEffect(() => clear, []);
 
-  const onPointerDown = (event: React.PointerEvent) => {
+  const onPointerDown = (event: PointerEvent) => {
     clear();
     timer.current = window.setTimeout(() => {
       timer.current = null;

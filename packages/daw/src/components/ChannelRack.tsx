@@ -1,6 +1,6 @@
-import { cx } from "@/util";
 import { useProjectStore } from "@/stores/useProjectStore";
 import { useUIStore } from "@/stores/useUIStore";
+import { cx } from "@/util";
 
 interface Props {
   className?: string;

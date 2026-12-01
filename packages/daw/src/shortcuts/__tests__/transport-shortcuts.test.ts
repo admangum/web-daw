@@ -1,10 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import * as Sync from "@/engine/sync";
+import { transportShortcuts } from "@/shortcuts/transport-shortcuts";
+import { useTransportStore } from "@/stores/useTransportStore";
 
 vi.mock("@/engine/sync", () => ({ play: vi.fn(), pause: vi.fn(), stop: vi.fn() }));
-
-import * as Sync from "@/engine/sync";
-import { useTransportStore } from "@/stores/useTransportStore";
-import { transportShortcuts } from "@/shortcuts/transport-shortcuts";
 
 const get = (id: string) => transportShortcuts.find((s) => s.id === id)!;
 

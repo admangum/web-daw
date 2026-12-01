@@ -1,12 +1,12 @@
-import React from "react";
+import type { ComponentPropsWithRef, PropsWithChildren } from "react";
 import { cx } from "@/util";
 
-export type IconButtonProps = Omit<React.ComponentPropsWithRef<"button">, "children">;
+export type IconButtonProps = Omit<ComponentPropsWithRef<"button">, "children">;
 
-interface Props extends React.ComponentPropsWithRef<"button"> {
+interface Props extends ComponentPropsWithRef<"button"> {
   className?: string;
 }
-export function ButtonBase({ children, ref, className, ...props }: React.PropsWithChildren<Props>) {
+export function ButtonBase({ children, ref, className, ...props }: PropsWithChildren<Props>) {
   return (
     <button
       className={cx(
