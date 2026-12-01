@@ -1,4 +1,4 @@
-import { useRef, useState, type MouseEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { getPixels } from "@/hooks/use-pixels";
 import type { ClipData } from "@/stores/types";
 import { useProjectStore } from "@/stores/use-project-store";
@@ -37,6 +37,17 @@ export function useClipMove(clip: ClipData, { maxEndTime, disabled = false }: Op
   // Set when a press turned into a drag, so the click that follows the release can be ignored.
   const didDrag = useRef(false);
 
+  /**
+   * If disabled becomes true, when opeing clip editor for example,
+   * we effectively stop processing any drag gesture.
+   */
+  useEffect(() => {
+    if (!disabled) return;
+    drag.current = null;
+    didDrag.current = false;
+    setPreview(null);
+  }, [disabled]);
+
   const bodyProps = {
     onPointerDown: (event: PointerEvent<HTMLElement>) => {
       didDrag.current = false;
@@ -51,6 +62,7 @@ export function useClipMove(clip: ClipData, { maxEndTime, disabled = false }: Op
       };
     },
     onPointerMove: (event: PointerEvent<HTMLElement>) => {
+      if (disabled) return;
       const current = drag.current;
       if (!current || current.pointerId !== event.pointerId) return;
       const dx = event.clientX - current.startX;
@@ -73,6 +85,7 @@ export function useClipMove(clip: ClipData, { maxEndTime, disabled = false }: Op
       setPreview(next); // React skips the render when the value is unchanged.
     },
     onPointerUp: (event: PointerEvent<HTMLElement>) => {
+      if (disabled) return;
       const current = drag.current;
       if (!current || current.pointerId !== event.pointerId) return;
       drag.current = null;
