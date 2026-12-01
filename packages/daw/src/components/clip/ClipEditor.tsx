@@ -25,7 +25,7 @@ export function ClipEditor({ clip, onCloseClick, style }: Props) {
 
   /** The note to center on, captured once when the editor mounts */
   const [initialNote] = useState(() => {
-    const [lowest] = clip.sounds.map((s) => s.midiNote).sort();
+    const [lowest] = clip.sounds.map((s) => s.midiNote).sort((a, b) => a - b);
     return lowest ?? noteToMidiNote("C3");
   });
 
