@@ -138,6 +138,22 @@ export function resizeClip(id: string, bounds: { startTime: number; duration: nu
   pushClipsToEngine();
 }
 
+/**
+ * Moves a clip so it starts at `startTime`. Sounds hold absolute start times, so they shift by the
+ * same amount and keep their place within the clip.
+ */
+export function moveClip(id: string, startTime: number): void {
+  const clip = useProjectStore.getState().clips.find((c) => c.id === id);
+  if (!clip) return;
+  const delta = startTime - clip.startTime;
+  if (delta === 0) return;
+  useProjectStore.getState().updateClip(id, {
+    startTime,
+    sounds: clip.sounds.map((s) => ({ ...s, startTime: s.startTime + delta })),
+  });
+  pushClipsToEngine();
+}
+
 export function removeClip(id: string): void {
   useProjectStore.getState().removeClip(id);
   pushClipsToEngine();

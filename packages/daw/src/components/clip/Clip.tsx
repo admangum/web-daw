@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type PointerEvent } from "react";
 import { usePressAndHold } from "@/hooks";
 import type { ClipData } from "@/stores/types";
 import { useUIStore } from "@/stores/use-ui-store";
@@ -6,6 +6,7 @@ import { Dialog } from "@/ui";
 import { ClipContent } from "./ClipContent";
 import { ClipEditor } from "./ClipEditor";
 import { useClipEditor } from "./use-clip-editor";
+import { DRAG_THRESHOLD_PX, useClipMove } from "./use-clip-move";
 import { useClipResize } from "./use-clip-resize";
 
 interface Pos {
@@ -33,10 +34,16 @@ export function Clip({ clip, onClick, pos, size, maxEndTime, ...props }: Props) 
   const { isEditing, open, close } = useClipEditor(clip);
   const pixelsPerSecond = useUIStore((s) => s.pixelsPerSecond);
   const isAnyClipEditing = useUIStore((s) => s.editingClipId !== null);
-  const { preview, getHandleProps } = useClipResize(clip, {
+  const { preview: resizePreview, getHandleProps } = useClipResize(clip, {
     maxEndTime,
     disabled: isAnyClipEditing,
   });
+
+  const {
+    preview: movePreview,
+    bodyProps: moveProps,
+    consumeDragClick,
+  } = useClipMove(clip, { maxEndTime, disabled: isAnyClipEditing });
 
   const [clickPos, setClickPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
 
@@ -45,22 +52,65 @@ export function Clip({ clip, onClick, pos, size, maxEndTime, ...props }: Props) 
       setClickPos({ x: event.pageX, y: event.pageY });
       open();
     },
-    { threshold: 300 }
+    // A press that travels this far is a drag, not a hold.
+    { threshold: 300, moveTolerance: DRAG_THRESHOLD_PX }
   );
 
-  // While an edge is being dragged, show the in-progress bounds instead of the stored ones.
-  const shownClip = useMemo(() => (preview ? { ...clip, ...preview } : clip), [clip, preview]);
-  const x = preview ? preview.startTime * pixelsPerSecond : pos.x;
-  const width = preview ? Math.max(4, preview.duration * pixelsPerSecond) : size.width;
+  // Press-and-hold and drag-to-move both listen to the clip body's pointer events.
+  const bodyProps = {
+    ...pressAndHoldProps,
+    onPointerDown: (event: PointerEvent<HTMLElement>) => {
+      pressAndHoldProps.onPointerDown(event);
+      moveProps.onPointerDown(event);
+    },
+    onPointerMove: (event: PointerEvent<HTMLElement>) => {
+      pressAndHoldProps.onPointerMove(event);
+      moveProps.onPointerMove(event);
+    },
+    onPointerUp: (event: PointerEvent<HTMLElement>) => {
+      pressAndHoldProps.onPointerUp();
+      moveProps.onPointerUp(event);
+    },
+    onPointerCancel: (event: PointerEvent<HTMLElement>) => {
+      pressAndHoldProps.onPointerCancel();
+      moveProps.onPointerCancel(event);
+    },
+  };
+
+  // While the clip is being dragged or resized, show the in-progress bounds instead of the
+  // stored ones. A moved clip's sounds shift with it.
+  const shownClip = useMemo(() => {
+    if (resizePreview) return { ...clip, ...resizePreview };
+    if (movePreview !== null) {
+      const delta = movePreview - clip.startTime;
+      return {
+        ...clip,
+        startTime: movePreview,
+        sounds: clip.sounds.map((s) => ({ ...s, startTime: s.startTime + delta })),
+      };
+    }
+    return clip;
+  }, [clip, resizePreview, movePreview]);
+  let x = pos.x;
+  let width = size.width;
+  if (resizePreview) {
+    x = resizePreview.startTime * pixelsPerSecond;
+    width = Math.max(4, resizePreview.duration * pixelsPerSecond);
+  } else if (movePreview !== null) {
+    x = movePreview * pixelsPerSecond;
+  }
 
   return (
     <Dialog.Root {...props} open={isEditing} modal={false}>
       <Dialog.Trigger asChild>
         <ClipContent
           title="Click to remove"
-          onClick={() => onClick(clip, useUIStore.getState().editingClipId !== null)}
-          {...pressAndHoldProps}
-          className="absolute h-18 cursor-pointer overflow-hidden bg-slate-700/80 transition-colors delay-100 duration-300 hover:bg-slate-500/80 active:bg-slate-400/80"
+          onClick={(event) => {
+            if (consumeDragClick(event)) return;
+            onClick(clip, useUIStore.getState().editingClipId !== null);
+          }}
+          {...bodyProps}
+          className="absolute h-18 cursor-grab touch-none overflow-hidden bg-slate-700/80 transition-colors delay-100 duration-300 hover:bg-slate-500/80 active:cursor-grabbing active:bg-slate-400/80"
           style={{
             translate: `${x}px var(--tw-translate-y)`,
             width,

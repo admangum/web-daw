@@ -1,4 +1,5 @@
 import { useRef, useState, type PointerEvent } from "react";
+import { getPixels } from "@/hooks/use-pixels";
 import type { ClipData } from "@/stores/types";
 import { useProjectStore } from "@/stores/use-project-store";
 import { useUIStore } from "@/stores/use-ui-store";
@@ -47,13 +48,16 @@ export function useClipResize(clip: ClipData, { maxEndTime, disabled = false }: 
     onPointerMove: (event: PointerEvent<HTMLElement>) => {
       const current = drag.current;
       if (!current || current.pointerId !== event.pointerId) return;
-      const { pixelsPerSecond } = useUIStore.getState();
-      const beatSeconds = 60 / useProjectStore.getState().bpm;
+      const { pixelsPerBeat, pixelsPerSecond } = getPixels(
+        useUIStore.getState().pixelsPerSecond,
+        useProjectStore.getState().bpm
+      );
       const next = resizeClip({
         edge: current.edge,
         ...current.origin,
         deltaSeconds: (event.clientX - current.startX) / pixelsPerSecond,
-        beatSeconds,
+        pixelsPerBeat,
+        pixelsPerSecond,
         maxEndTime,
       });
       if (next.startTime === current.latest.startTime && next.duration === current.latest.duration)
