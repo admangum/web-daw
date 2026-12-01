@@ -33,13 +33,15 @@ web-daw/
 │   │
 │   └── daw/                 # React DAW application
 │       ├── src/
-│       │   ├── components/  # Timeline, TrackLane, TrackHeader, Playhead, ChannelRack, and folders
-│       │   │                #   clip/ (Clip, ClipEditor), piano/, grid/, sound/, track/, transport/
-│       │   ├── engine/      # engine singleton, sync.ts adapter (bufferCache.ts and synth.ts are currently unused)
-│       │   ├── hooks/       # usePixels, usePressAndHold, useShortcuts
+│       │   ├── components/  # ChannelRack, and one folder per area:
+│       │   │                #   timeline/ (Timeline, TimeRuler, TimeRulerSpacer, Playhead, constants)
+│       │   │                #   track/ (TrackHeader, TrackLane, TrackInstrumentSelector)
+│       │   │                #   clip/ (Clip, ClipEditor), piano/, grid/, sound/, transport/
+│       │   ├── engine/      # engine singleton, sync.ts adapter (buffer-cache.ts and synth.ts are currently unused)
+│       │   ├── hooks/       # usePixels, usePressAndHold
 │       │   ├── instruments/ # instrument catalog and bundled samples
-│       │   ├── shortcuts/   # keyboard shortcut definitions and key matching
-│       │   ├── stores/      # Zustand stores (useProjectStore, useTransportStore, useUIStore)
+│       │   ├── shortcuts/   # keyboard shortcut definitions, key matching and the useShortcuts hook
+│       │   ├── stores/      # Zustand stores (useProjectStore, useTransportStore, useUIStore), one kebab-case file each
 │       │   ├── util/        # cx, snapToBeat, cssVars
 │       │   ├── ui/          # Low level UI building blocks
 │       │   │   └── icons/   # svg/ is the source; components/ and index.ts are generated (scripts/icons, runs in vite dev or `pnpm --filter daw icons`)
@@ -166,11 +168,11 @@ Stores hold **plain serializable data only** — no `AudioNode`/`AudioBuffer`. `
 
 The **only** module allowed to translate between store state and the live `audio-engine` graph. Every mutation (`addTrack`, `setTrackVolume`, `setTrackInstrument`, `addClipAt`, `addSoundAt`, `play`, …) updates both the Zustand store and the engine in the same call. Components and other stores call these functions instead of reaching into `engine` or the stores' setters.
 
-Ordering: the engine is updated first, then the store, so a failure never leaves the store claiming something the engine didn't do. Clip and sound operations are the exception: they change the store first, then `pushClipsToEngine()` rebuilds the engine's clips from it. `Playhead` is the one component that reads the engine directly (read-only), see below.
+Ordering: the engine is updated first, then the store, so a failure never leaves the store claiming something the engine didn't do. Clip and sound operations are the exception: they change the store first, then `pushClipsToEngine()` rebuilds the engine's clips from it. Nothing outside `src/engine/` imports the `engine` singleton, which a lint rule (`no-restricted-imports` in `.oxlintrc.json`) enforces. Read-only helpers such as `getTransportPosition()` are exported from `sync.ts` too.
 
 ### Playhead rendering
 
-`Playhead.tsx` does **not** read position through Zustand on every frame — that would re-render every store subscriber many times a second. It reads `engine.transport.getPosition()` directly inside a `requestAnimationFrame` loop scoped to just that component, and moves the DOM node via `style.transform`. `useTransportStore.playbackPosition` is only written on pause/stop/seek, as a non-realtime snapshot. The same component is reused inside the clip editor, with an `offset` so the line is relative to the clip's start.
+`Playhead.tsx` does **not** read position through Zustand on every frame — that would re-render every store subscriber many times a second. It polls `getTransportPosition()` (a read-only wrapper over `engine.transport.getPosition()` in `sync.ts`) inside a `requestAnimationFrame` loop scoped to just that component, and moves the DOM node via `style.transform`. `useTransportStore.playbackPosition` is only written on pause/stop/seek, as a non-realtime snapshot. The same component is reused inside the clip editor, with an `offset` so the line is relative to the clip's start.
 
 ### Component tree
 
@@ -184,7 +186,7 @@ Ordering: the engine is updated first, then the store, so a failure never leaves
       <Grid>                     ← beat lines
         <GridRow><TrackLane />*  ← click empty lane to place a clip; click a clip to remove it
           <Clip />*              ← press and hold to open its editor
-        <Playhead />             ← rAF-driven, reads AudioContext.currentTime directly
+        <Playhead />             ← rAF-driven, polls the transport position (not Zustand)
       </Grid>
     </Timeline>
   </div>
@@ -199,7 +201,8 @@ Pressing and holding a `Clip` (`usePressAndHold`) opens `ClipEditor` in a Radix 
 - Imports across folders use the `@/` alias (`@/*` → `src/*`); imports within the same folder stay relative (`./`).
 - Import order is enforced by `@ianvs/prettier-plugin-sort-imports` (configured in the root `.prettierrc.json`): Node built-ins, React, third party, `@/`, then relative. Run `pnpm format`, or save with Prettier as the formatter.
 - `oxlint` enforces type-only imports (`import type`), named React imports (no `import React`) and the React hooks rules, including `exhaustive-deps`.
-- Barrels (`index.ts`) exist for `ui`, `util`, `hooks` and `shortcuts`.
+- File names: components are PascalCase (`TrackLane.tsx`); every other module is kebab-case (`use-project-store.ts`, `snap-to-beat.ts`, `cx.ts`). Util files are named after what they export.
+- Barrels (`index.ts`) exist for `ui`, `util`, `hooks` and `shortcuts` (the public entry of the shortcuts feature, including `useShortcuts`). Elsewhere, import the file directly. Modules that don't need the engine, such as `shortcuts/use-shortcuts.ts`, are imported by their file path in tests so the barrel doesn't pull the engine singleton in.
 - Tests live in `__tests__/` next to the code. They run under Vitest with jsdom; hooks are tested with `react-dom/client` and `act`, not a testing library.
 
 ### Persistence

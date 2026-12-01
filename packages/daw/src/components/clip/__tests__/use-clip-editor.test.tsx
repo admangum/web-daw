@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useClipEditor } from "@/components/clip/use-clip-editor";
 import * as Sync from "@/engine/sync";
 import type { ClipData } from "@/stores/types";
-import { useTransportStore } from "@/stores/useTransportStore";
-import { useUIStore } from "@/stores/useUIStore";
+import { useTransportStore } from "@/stores/use-transport-store";
+import { useUIStore } from "@/stores/use-ui-store";
 
 vi.mock("@/engine/sync", () => ({
   getTransportPosition: vi.fn(() => 0),

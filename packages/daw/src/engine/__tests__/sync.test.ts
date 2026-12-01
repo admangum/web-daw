@@ -3,9 +3,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { engine } from "@/engine/engine";
 import { addSoundAt, removeSound, seek, setTrackInstrument, stop } from "@/engine/sync";
 import type { ClipData, SoundData, TrackData } from "@/stores/types";
-import { useProjectStore } from "@/stores/useProjectStore";
-import { useTransportStore } from "@/stores/useTransportStore";
-import { useUIStore } from "@/stores/useUIStore";
+import { useProjectStore } from "@/stores/use-project-store";
+import { useTransportStore } from "@/stores/use-transport-store";
+import { useUIStore } from "@/stores/use-ui-store";
 
 vi.mock("@/engine/engine", () => ({
   engine: {

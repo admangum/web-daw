@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent } from "react";
-import { isEditableTarget, matchesShortcut } from "@/shortcuts/match";
-import type { Shortcut } from "@/shortcuts/types";
+import { isEditableTarget, matchesShortcut } from "./match";
+import type { Shortcut } from "./types";
 
 /** Registers a global keydown listener that dispatches to the given shortcuts. */
 export function useShortcuts(shortcuts: Shortcut[]) {

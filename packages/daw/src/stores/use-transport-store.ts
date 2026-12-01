@@ -1,9 +1,5 @@
+import type { LoopRegion } from "audio-engine";
 import { create } from "zustand";
-
-export interface LoopRegion {
-  start: number;
-  end: number;
-}
 
 interface TransportState {
   isPlaying: boolean;

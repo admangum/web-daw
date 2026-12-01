@@ -4,7 +4,7 @@ import hihat from "./hihat-closed-01.wav";
 import kick from "./kick-02.wav";
 import snare from "./snare-02.wav";
 
-export default {
+export const kitA = {
   C3: kick,
   Db3: snare,
   D3: hihat,

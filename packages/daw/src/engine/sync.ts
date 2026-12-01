@@ -1,9 +1,9 @@
 import { Clip, Sound, type MidiNote, type Note } from "audio-engine";
 import { DEFAULT_INSTRUMENT_ID, getInstrumentDef } from "@/instruments/catalog";
 import type { ClipData, SoundData, TrackData } from "@/stores/types";
-import { useProjectStore } from "@/stores/useProjectStore";
-import { useTransportStore } from "@/stores/useTransportStore";
-import { useUIStore } from "@/stores/useUIStore";
+import { useProjectStore } from "@/stores/use-project-store";
+import { useTransportStore } from "@/stores/use-transport-store";
+import { useUIStore } from "@/stores/use-ui-store";
 import { engine } from "./engine";
 
 /**

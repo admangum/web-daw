@@ -15,9 +15,32 @@
             "name": "react",
             "importNames": ["default"],
             "message": "Use named imports from react."
+          },
+          {
+            "name": "@/engine/engine",
+            "message": "Go through @/engine/sync; only src/engine may use the engine singleton."
           }
         ]
       }
     ]
-  }
+  },
+  "overrides": [
+    {
+      "files": ["src/engine/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react",
+                "importNames": ["default"],
+                "message": "Use named imports from react."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }

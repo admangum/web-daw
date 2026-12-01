@@ -1,5 +1,5 @@
-import { useProjectStore } from "@/stores/useProjectStore";
-import { useUIStore } from "@/stores/useUIStore";
+import { useProjectStore } from "@/stores/use-project-store";
+import { useUIStore } from "@/stores/use-ui-store";
 
 export function usePixels() {
   const bpm = useProjectStore((s) => s.bpm);
