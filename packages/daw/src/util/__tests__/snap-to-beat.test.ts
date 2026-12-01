@@ -5,7 +5,7 @@ import { snapToBeat } from "@/util/snap-to-beat";
 const base = { rectLeft: 10, pixelsPerBeat: 40, pixelsPerSecond: 80 };
 
 describe("snapToBeat", () => {
-  it("returns 0 for a click inside the first beat", () => {
+  it("returns 0 for a click within the first half beat", () => {
     expect(snapToBeat({ ...base, clientX: 25 })).toBe(0);
   });
 
@@ -17,12 +17,16 @@ describe("snapToBeat", () => {
     expect(snapToBeat({ ...base, clientX: 50 })).toBe(0.5);
   });
 
-  it("floors a mid-beat click to the start of its beat", () => {
-    expect(snapToBeat({ ...base, clientX: 100 })).toBe(1);
+  it("rounds a click in the first half of a beat down to its start", () => {
+    expect(snapToBeat({ ...base, clientX: 69 })).toBe(0.5);
   });
 
-  it("floors a click just before the next boundary to the previous beat", () => {
-    expect(snapToBeat({ ...base, clientX: 49 })).toBe(0);
+  it("rounds a click in the second half of a beat up to the next beat", () => {
+    expect(snapToBeat({ ...base, clientX: 71 })).toBe(1);
+  });
+
+  it("rounds a click exactly halfway through a beat up", () => {
+    expect(snapToBeat({ ...base, clientX: 30 })).toBe(0.5);
   });
 
   it("measures from rectLeft, not from 0", () => {
@@ -34,6 +38,6 @@ describe("snapToBeat", () => {
   });
 
   it("returns a negative offset for a click left of the element", () => {
-    expect(snapToBeat({ ...base, clientX: 0 })).toBe(-0.5);
+    expect(snapToBeat({ ...base, clientX: -20 })).toBe(-0.5);
   });
 });

@@ -1,7 +1,15 @@
 import type { MidiNote } from "audio-engine";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { engine } from "@/engine/engine";
-import { addSoundAt, removeSound, resizeClip, seek, setTrackInstrument, stop } from "@/engine/sync";
+import {
+  addSoundAt,
+  moveClip,
+  removeSound,
+  resizeClip,
+  seek,
+  setTrackInstrument,
+  stop,
+} from "@/engine/sync";
 import type { ClipData, SoundData, TrackData } from "@/stores/types";
 import { useProjectStore } from "@/stores/use-project-store";
 import { useTransportStore } from "@/stores/use-transport-store";
@@ -206,6 +214,47 @@ describe("resizeClip", () => {
     useProjectStore.setState({ clips: [makeClip({ id: "c1" }), other] });
 
     resizeClip("c1", { startTime: 0, duration: 1 });
+
+    expect(useProjectStore.getState().clips[1]).toBe(other);
+  });
+});
+
+describe("moveClip", () => {
+  it("moves the clip and shifts its sounds by the same amount", () => {
+    const a = makeSound({ id: "a", startTime: 4.5 });
+    const b = makeSound({ id: "b", startTime: 6 });
+    useProjectStore.setState({ clips: [makeClip({ startTime: 4, duration: 5, sounds: [a, b] })] });
+
+    moveClip("c1", 10);
+
+    const clip = useProjectStore.getState().clips[0];
+    expect(clip).toMatchObject({ startTime: 10, duration: 5 });
+    expect(clip.sounds.map((s) => s.startTime)).toEqual([10.5, 12]);
+  });
+
+  it("pushes the updated clips to the engine", () => {
+    useProjectStore.setState({ clips: [makeClip({ startTime: 4 })] });
+
+    moveClip("c1", 8);
+
+    expect(engine.setClips).toHaveBeenCalledTimes(1);
+    const [engineClip] = vi.mocked(engine.setClips).mock.calls[0][0];
+    expect(engineClip).toMatchObject({ startTime: 8 });
+  });
+
+  it("does nothing when the start time is unchanged", () => {
+    useProjectStore.setState({ clips: [makeClip({ startTime: 4 })] });
+
+    moveClip("c1", 4);
+
+    expect(engine.setClips).not.toHaveBeenCalled();
+  });
+
+  it("only changes the targeted clip", () => {
+    const other = makeClip({ id: "c2" });
+    useProjectStore.setState({ clips: [makeClip({ id: "c1" }), other] });
+
+    moveClip("c1", 20);
 
     expect(useProjectStore.getState().clips[1]).toBe(other);
   });

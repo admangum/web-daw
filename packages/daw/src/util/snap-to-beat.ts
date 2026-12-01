@@ -4,10 +4,11 @@ interface SnapToBeatOptions {
   rectLeft: number;
   pixelsPerBeat: number;
   pixelsPerSecond: number;
+  snapMethod?: "floor" | "round";
 }
 
 /**
- * Seconds from the element's left edge to the start of the beat under `clientX`.
+ * Seconds from the element's left edge to the beat boundary nearest `clientX`.
  * The result is negative when `clientX` is left of the element.
  */
 export function snapToBeat({
@@ -15,7 +16,8 @@ export function snapToBeat({
   rectLeft,
   pixelsPerBeat,
   pixelsPerSecond,
+  snapMethod = "round",
 }: SnapToBeatOptions): number {
-  const x = Math.floor((clientX - rectLeft) / pixelsPerBeat) * pixelsPerBeat;
+  const x = Math[snapMethod]((clientX - rectLeft) / pixelsPerBeat) * pixelsPerBeat;
   return x / pixelsPerSecond;
 }

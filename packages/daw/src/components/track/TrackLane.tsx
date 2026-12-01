@@ -29,6 +29,7 @@ export function TrackLane({ track, ...props }: Props) {
       rectLeft: e.currentTarget.getBoundingClientRect().left,
       pixelsPerBeat,
       pixelsPerSecond,
+      snapMethod: "floor",
     });
     Sync.addClipAt(track.id, startTime);
   };

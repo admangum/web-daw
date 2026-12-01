@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { resizeClip, type ResizeClipOptions } from "../resize-clip";
 
-// 120 bpm => a beat is 0.5s.
+// 120 bpm at 80px/s => a beat is 40px, or 0.5s.
 const base: Omit<ResizeClipOptions, "edge" | "deltaSeconds"> = {
   startTime: 4,
   duration: 5,
-  beatSeconds: 0.5,
+  pixelsPerBeat: 40,
+  pixelsPerSecond: 80,
   maxEndTime: 60,
 };
 

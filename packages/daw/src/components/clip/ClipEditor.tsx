@@ -50,6 +50,7 @@ export function ClipEditor({ clip, onCloseClick, style }: Props) {
         rectLeft: e.currentTarget.getBoundingClientRect().left,
         pixelsPerBeat,
         pixelsPerSecond,
+        snapMethod: "floor",
       });
     Sync.addSoundAt(clip.id, midiNote, startTime);
   };

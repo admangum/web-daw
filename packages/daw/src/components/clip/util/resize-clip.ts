@@ -1,3 +1,5 @@
+import { snapToBeat } from "@/util/snap-to-beat";
+
 export type ClipEdge = "left" | "right";
 
 export interface ResizeClipOptions {
@@ -9,8 +11,9 @@ export interface ResizeClipOptions {
   duration: number;
   /** How far the pointer has moved since the drag began, in seconds. */
   deltaSeconds: number;
-  /** Length of one beat in seconds. Edges snap to beats and a clip is at least one beat long. */
-  beatSeconds: number;
+  /** Edges snap to beats and a clip is at least one beat long. */
+  pixelsPerBeat: number;
+  pixelsPerSecond: number;
   /** The clip may not end after this time, in seconds. */
   maxEndTime: number;
 }
@@ -30,10 +33,19 @@ export function resizeClip({
   startTime,
   duration,
   deltaSeconds,
-  beatSeconds,
+  pixelsPerBeat,
+  pixelsPerSecond,
   maxEndTime,
 }: ResizeClipOptions): ClipBounds {
-  const snap = (time: number) => Math.round(time / beatSeconds) * beatSeconds;
+  const beatSeconds = pixelsPerBeat / pixelsPerSecond;
+  const snap = (time: number) =>
+    snapToBeat({
+      clientX: time * pixelsPerSecond,
+      rectLeft: 0,
+      pixelsPerBeat,
+      pixelsPerSecond,
+      snapMethod: "round",
+    });
   const endTime = startTime + duration;
 
   if (edge === "right") {
