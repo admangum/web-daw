@@ -166,11 +166,11 @@ Stores hold **plain serializable data only** — no `AudioNode`/`AudioBuffer`. `
 
 The **only** module allowed to translate between store state and the live `audio-engine` graph. Every mutation (`addTrack`, `setTrackVolume`, `setTrackInstrument`, `addClipAt`, `addSoundAt`, `play`, …) updates both the Zustand store and the engine in the same call. Components and other stores call these functions instead of reaching into `engine` or the stores' setters.
 
-Ordering: the engine is updated first, then the store, so a failure never leaves the store claiming something the engine didn't do. Clip and sound operations are the exception: they change the store first, then `pushClipsToEngine()` rebuilds the engine's clips from it. `Playhead` is the one component that reads the engine directly (read-only), see below.
+Ordering: the engine is updated first, then the store, so a failure never leaves the store claiming something the engine didn't do. Clip and sound operations are the exception: they change the store first, then `pushClipsToEngine()` rebuilds the engine's clips from it. Nothing outside `src/engine/` imports the `engine` singleton, which a lint rule (`no-restricted-imports` in `.oxlintrc.json`) enforces. Read-only helpers such as `getTransportPosition()` are exported from `sync.ts` too.
 
 ### Playhead rendering
 
-`Playhead.tsx` does **not** read position through Zustand on every frame — that would re-render every store subscriber many times a second. It reads `engine.transport.getPosition()` directly inside a `requestAnimationFrame` loop scoped to just that component, and moves the DOM node via `style.transform`. `useTransportStore.playbackPosition` is only written on pause/stop/seek, as a non-realtime snapshot. The same component is reused inside the clip editor, with an `offset` so the line is relative to the clip's start.
+`Playhead.tsx` does **not** read position through Zustand on every frame — that would re-render every store subscriber many times a second. It polls `getTransportPosition()` (a read-only wrapper over `engine.transport.getPosition()` in `sync.ts`) inside a `requestAnimationFrame` loop scoped to just that component, and moves the DOM node via `style.transform`. `useTransportStore.playbackPosition` is only written on pause/stop/seek, as a non-realtime snapshot. The same component is reused inside the clip editor, with an `offset` so the line is relative to the clip's start.
 
 ### Component tree
 
@@ -184,7 +184,7 @@ Ordering: the engine is updated first, then the store, so a failure never leaves
       <Grid>                     ← beat lines
         <GridRow><TrackLane />*  ← click empty lane to place a clip; click a clip to remove it
           <Clip />*              ← press and hold to open its editor
-        <Playhead />             ← rAF-driven, reads AudioContext.currentTime directly
+        <Playhead />             ← rAF-driven, polls the transport position (not Zustand)
       </Grid>
     </Timeline>
   </div>

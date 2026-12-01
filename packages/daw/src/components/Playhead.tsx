@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef } from "react";
-import { engine } from "@/engine/engine";
+import { getTransportPosition } from "@/engine/sync";
 import { useUIStore } from "@/stores/useUIStore";
 
 /**
@@ -21,7 +21,7 @@ export function Playhead({ offset = 0 }: Props) {
   const pixelsPerSecond = useUIStore((s) => s.pixelsPerSecond);
 
   const updatePosition = useEffectEvent(() => {
-    const position = Math.max(engine.transport.getPosition() - offset, 0);
+    const position = Math.max(getTransportPosition() - offset, 0);
     if (lineRef.current) {
       lineRef.current.style.transform = `translateX(${position * pixelsPerSecond}px)`;
     }
