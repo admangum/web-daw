@@ -17,6 +17,14 @@ describe("Clip", () => {
     expect(clip.endTime).toBe(5);
   });
 
+  it("contains times from startTime (inclusive) up to endTime (exclusive)", () => {
+    const clip = makeClip(2, 3);
+    expect(clip.contains(1.99)).toBe(false);
+    expect(clip.contains(2)).toBe(true);
+    expect(clip.contains(4.99)).toBe(true);
+    expect(clip.contains(5)).toBe(false);
+  });
+
   it("detects overlapping clips", () => {
     const a = makeClip(0, 5, "a");
     const b = makeClip(3, 5, "b");

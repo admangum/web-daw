@@ -1,0 +1,48 @@
+export type ClipEdge = "left" | "right";
+
+export interface ResizeClipOptions {
+  /** Which edge of the clip is being dragged. */
+  edge: ClipEdge;
+  /** The clip's start time before the drag, in seconds. */
+  startTime: number;
+  /** The clip's duration before the drag, in seconds. */
+  duration: number;
+  /** How far the pointer has moved since the drag began, in seconds. */
+  deltaSeconds: number;
+  /** Length of one beat in seconds. Edges snap to beats and a clip is at least one beat long. */
+  beatSeconds: number;
+  /** The clip may not end after this time, in seconds. */
+  maxEndTime: number;
+}
+
+export interface ClipBounds {
+  startTime: number;
+  duration: number;
+}
+
+/**
+ * Computes a clip's new bounds while one of its edges is dragged. The dragged edge snaps to the
+ * nearest beat; the opposite edge stays put. The clip never gets shorter than one beat, starts
+ * before 0, or ends after `maxEndTime`.
+ */
+export function resizeClip({
+  edge,
+  startTime,
+  duration,
+  deltaSeconds,
+  beatSeconds,
+  maxEndTime,
+}: ResizeClipOptions): ClipBounds {
+  const snap = (time: number) => Math.round(time / beatSeconds) * beatSeconds;
+  const endTime = startTime + duration;
+
+  if (edge === "right") {
+    const snappedEnd = snap(endTime + deltaSeconds);
+    const newEnd = Math.max(startTime + beatSeconds, Math.min(snappedEnd, maxEndTime));
+    return { startTime, duration: newEnd - startTime };
+  }
+
+  const snappedStart = snap(startTime + deltaSeconds);
+  const newStart = Math.min(endTime - beatSeconds, Math.max(snappedStart, 0));
+  return { startTime: newStart, duration: endTime - newStart };
+}

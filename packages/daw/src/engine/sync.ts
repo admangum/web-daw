@@ -129,6 +129,15 @@ export function addClipAt(trackId: string, startTime: number): void {
   pushClipsToEngine();
 }
 
+/**
+ * Changes a clip's window on the timeline. Sounds keep their absolute start times, so sounds
+ * outside the new window are preserved but not played.
+ */
+export function resizeClip(id: string, bounds: { startTime: number; duration: number }): void {
+  useProjectStore.getState().updateClip(id, bounds);
+  pushClipsToEngine();
+}
+
 export function removeClip(id: string): void {
   useProjectStore.getState().removeClip(id);
   pushClipsToEngine();

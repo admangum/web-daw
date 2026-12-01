@@ -34,6 +34,11 @@ export class Clip {
     return this.startTime + this.duration;
   }
 
+  /** Whether `time` falls within the clip's window: `[startTime, endTime)`. */
+  contains(time: number): boolean {
+    return time >= this.startTime && time < this.endTime;
+  }
+
   overlaps(other: Clip): boolean {
     return this.startTime < other.endTime && other.startTime < this.endTime;
   }

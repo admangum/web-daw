@@ -57,6 +57,7 @@ export function TrackLane({ track, ...props }: Props) {
           key={clip.id}
           clip={clip}
           onClick={onClipClick}
+          maxEndTime={TIMELINE_WIDTH_SECONDS}
           pos={{ x: clip.startTime * pixelsPerSecond, y: 0 }}
           size={{ width: Math.max(4, clip.duration * pixelsPerSecond) }}
         />
