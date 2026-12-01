@@ -1,4 +1,4 @@
-import { useCallback, type CSSProperties, type MouseEvent } from "react";
+import { useCallback, useState, type CSSProperties, type MouseEvent } from "react";
 import { noteToMidiNote, type MidiNote } from "audio-engine";
 import * as Sync from "../../engine/sync";
 import type { ClipData, SoundData } from "../../stores/types";
@@ -22,17 +22,19 @@ interface Props {
 }
 export function ClipEditor({ clip, onCloseClick, style }: Props) {
   const { pixelsPerBeat, pixelsPerSecond } = usePixels();
-  /**
-   * On initial mount, center the lowest active midi note in the viewport
-   */
-  const gridRef = useCallback(function centerActiveNote(node: HTMLDivElement) {
-    if (!node) return;
-    const [lowestActiveMidiNote] = clip.sounds.map((s) => s.midiNote).sort((a, b) => a - b);
-    const viewportHeight = node.clientHeight;
-    const scrollTo = scrollTopForNote(lowestActiveMidiNote || noteToMidiNote("C3"), viewportHeight);
-    node.scrollTo(0, scrollTo);
-    // oxlint-disable-next-line react-hooks/exhaustive-deps - A onetime effect on initial mount
-  }, []);
+
+  /** The note to center on, captured once when the editor mounts */
+  const [initialNote] = useState(() => {
+    const [lowest] = clip.sounds.map((s) => s.midiNote).sort();
+    return lowest ?? noteToMidiNote("C3");
+  });
+
+  const gridRef = useCallback(
+    function centerActiveNote(node: HTMLDivElement | null) {
+      node?.scrollTo(0, scrollTopForNote(initialNote, node.clientHeight));
+    },
+    [initialNote]
+  );
 
   const onPianoKeyPress = (midiNote: MidiNote) => {
     Sync.playTrackInstrument(clip.trackId, midiNote);
