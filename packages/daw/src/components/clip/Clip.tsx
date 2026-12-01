@@ -1,11 +1,12 @@
 import { Dialog } from "@/ui";
 import type { ClipData } from "../../stores/types";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { usePressAndHold } from "../../hooks";
 import { ClipEditor } from "./ClipEditor";
 import { useUIStore } from "../../stores/useUIStore";
 import { ClipContent } from "./ClipContent";
 import { useClipEditor } from "./use-clip-editor";
+import { useClipResize } from "./use-clip-resize";
 
 interface Pos {
   x: number;
@@ -21,9 +22,21 @@ interface Props {
   onClick: (clip: ClipData, isEditing: boolean) => void;
   pos: Pos;
   size: Size;
+  /** The clip may not be resized to end after this time, in seconds. */
+  maxEndTime: number;
 }
-export function Clip({ clip, onClick, pos, size, ...props }: Props) {
+
+const HANDLE_CLASS =
+  "absolute inset-y-0 z-10 w-1.5 cursor-ew-resize touch-none hover:bg-slate-200/40";
+
+export function Clip({ clip, onClick, pos, size, maxEndTime, ...props }: Props) {
   const { isEditing, open, close } = useClipEditor(clip);
+  const pixelsPerSecond = useUIStore((s) => s.pixelsPerSecond);
+  const isAnyClipEditing = useUIStore((s) => s.editingClipId !== null);
+  const { preview, getHandleProps } = useClipResize(clip, {
+    maxEndTime,
+    disabled: isAnyClipEditing,
+  });
 
   const [clickPos, setClickPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
 
@@ -35,6 +48,11 @@ export function Clip({ clip, onClick, pos, size, ...props }: Props) {
     { threshold: 300 }
   );
 
+  // While an edge is being dragged, show the in-progress bounds instead of the stored ones.
+  const shownClip = useMemo(() => (preview ? { ...clip, ...preview } : clip), [clip, preview]);
+  const x = preview ? preview.startTime * pixelsPerSecond : pos.x;
+  const width = preview ? Math.max(4, preview.duration * pixelsPerSecond) : size.width;
+
   return (
     <Dialog.Root {...props} open={isEditing} modal={false}>
       <Dialog.Trigger asChild>
@@ -44,11 +62,26 @@ export function Clip({ clip, onClick, pos, size, ...props }: Props) {
           {...pressAndHoldProps}
           className="absolute h-18 cursor-pointer overflow-hidden bg-slate-700/80 transition-colors delay-100 duration-300 hover:bg-slate-500/80 active:bg-slate-400/80"
           style={{
-            translate: `${pos.x}px var(--tw-translate-y)`,
-            width: size.width,
+            translate: `${x}px var(--tw-translate-y)`,
+            width,
           }}
-          clip={clip}
-        />
+          clip={shownClip}
+        >
+          {!isAnyClipEditing && (
+            <>
+              <div
+                aria-label="Resize clip start"
+                className={`${HANDLE_CLASS} left-0`}
+                {...getHandleProps("left")}
+              />
+              <div
+                aria-label="Resize clip end"
+                className={`${HANDLE_CLASS} right-0`}
+                {...getHandleProps("right")}
+              />
+            </>
+          )}
+        </ClipContent>
       </Dialog.Trigger>
       <Dialog.Content
         className="size-full bg-transparent"

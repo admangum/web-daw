@@ -79,4 +79,9 @@ describe("layoutSounds", () => {
     const rects = layoutSounds(clip([sound("a", 60, 2), sound("b", 60, 9)]), PPS, HEIGHT);
     expect(rects.map((r) => r.id)).toEqual(["a"]);
   });
+
+  it("skips sounds starting before the clip start", () => {
+    const rects = layoutSounds(clip([sound("a", 60, 2), sound("b", 60, 1.5)]), PPS, HEIGHT);
+    expect(rects.map((r) => r.id)).toEqual(["a"]);
+  });
 });

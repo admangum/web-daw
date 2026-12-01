@@ -42,7 +42,8 @@ export function layoutSounds(
   for (const sound of clip.sounds) {
     const row = rowByNote.get(sound.midiNote);
     const x = (sound.startTime - clip.startTime) * pixelsPerSecond;
-    if (row === undefined || x >= clipWidth) {
+    // Sounds outside the clip's window (it may have been resized) are not shown.
+    if (row === undefined || x < 0 || x >= clipWidth) {
       continue;
     }
     rects.push({

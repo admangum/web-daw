@@ -73,6 +73,9 @@ export class Scheduler {
 
       for (const sound of clip.sounds) {
         if (sound.startTime < this.scheduledUpTo || sound.startTime >= windowEnd) continue;
+        // Sounds outside the clip's window (e.g. after it was resized) are kept
+        // in the data but are not played.
+        if (!clip.contains(sound.startTime)) continue;
         const note = midiNoteToNote(sound.midiNote);
         const audioBuffer = track.instrument.getAudioBuffer(note);
         if (!audioBuffer) {

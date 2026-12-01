@@ -15,7 +15,7 @@ import { useProjectStore } from "../../stores/useProjectStore";
 import { useTransportStore } from "../../stores/useTransportStore";
 import { useUIStore } from "../../stores/useUIStore";
 import type { ClipData, SoundData, TrackData } from "../../stores/types";
-import { addSoundAt, removeSound, seek, setTrackInstrument, stop } from "../sync";
+import { addSoundAt, removeSound, resizeClip, seek, setTrackInstrument, stop } from "../sync";
 
 const MIDI_C4 = 60 as MidiNote;
 
@@ -175,6 +175,38 @@ describe("addSoundAt", () => {
     useProjectStore.setState({ clips: [makeClip({ id: "c1" }), other] });
 
     addSoundAt("c1", MIDI_C4, 1);
+
+    expect(useProjectStore.getState().clips[1]).toBe(other);
+  });
+});
+
+describe("resizeClip", () => {
+  it("updates the clip's window and keeps its sounds, including ones now outside it", () => {
+    const sound = makeSound({ id: "late", startTime: 8 });
+    useProjectStore.setState({ clips: [makeClip({ startTime: 4, duration: 5, sounds: [sound] })] });
+
+    resizeClip("c1", { startTime: 5, duration: 1 });
+
+    const clip = useProjectStore.getState().clips[0];
+    expect(clip).toMatchObject({ startTime: 5, duration: 1 });
+    expect(clip.sounds).toEqual([sound]);
+  });
+
+  it("pushes the updated clips to the engine", () => {
+    useProjectStore.setState({ clips: [makeClip()] });
+
+    resizeClip("c1", { startTime: 4, duration: 2 });
+
+    expect(engine.setClips).toHaveBeenCalledTimes(1);
+    const [engineClip] = vi.mocked(engine.setClips).mock.calls[0][0];
+    expect(engineClip).toMatchObject({ startTime: 4, duration: 2 });
+  });
+
+  it("only changes the targeted clip", () => {
+    const other = makeClip({ id: "c2" });
+    useProjectStore.setState({ clips: [makeClip({ id: "c1" }), other] });
+
+    resizeClip("c1", { startTime: 0, duration: 1 });
 
     expect(useProjectStore.getState().clips[1]).toBe(other);
   });

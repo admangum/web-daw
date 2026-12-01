@@ -9,7 +9,7 @@ const CLIP_HEIGHT = 72;
 interface Props extends React.ComponentProps<"div"> {
   clip: ClipData;
 }
-export function ClipContent({ clip, ...props }: Props) {
+export function ClipContent({ clip, children, ...props }: Props) {
   const pixelsPerSecond = useUIStore((s) => s.pixelsPerSecond);
   const rects = useMemo(
     () => layoutSounds(clip, pixelsPerSecond, CLIP_HEIGHT),
@@ -25,6 +25,7 @@ export function ClipContent({ clip, ...props }: Props) {
           style={{ width: r.width, height: SOUND_RECT_HEIGHT, translate: `${r.x}px ${r.y}px` }}
         />
       ))}
+      {children}
     </div>
   );
 }
