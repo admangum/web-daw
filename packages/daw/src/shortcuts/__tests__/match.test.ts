@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { isEditableTarget, matchesShortcut } from "../match";
-import type { KeyEventLike, Shortcut } from "../types";
+import { isEditableTarget, matchesShortcut } from "@/shortcuts/match";
+import type { KeyEventLike, Shortcut } from "@/shortcuts/types";
 
 const ev = (o: Partial<KeyEventLike> = {}): KeyEventLike => ({
   code: "Space",

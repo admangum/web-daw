@@ -1,6 +1,6 @@
-import { addTrack, pause, play, stop } from "../../engine/sync";
-import { useTransportStore } from "../../stores/useTransportStore";
-import { useProjectStore } from "../../stores/useProjectStore";
+import { addTrack, pause, play, stop } from "@/engine/sync";
+import { useTransportStore } from "@/stores/useTransportStore";
+import { useProjectStore } from "@/stores/useProjectStore";
 
 export function TransportBar() {
   const isPlaying = useTransportStore((s) => s.isPlaying);

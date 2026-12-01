@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { snapToBeat } from "../snap-to-beat";
+import { snapToBeat } from "@/util/snap-to-beat";
 
 // 40px per beat at 80px per second makes a beat half a second long.
 const base = { rectLeft: 10, pixelsPerBeat: 40, pixelsPerSecond: 80 };

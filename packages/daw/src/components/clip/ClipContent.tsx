@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
-import type { ClipData } from "../../stores/types";
-import { useUIStore } from "../../stores/useUIStore";
+import type { ClipData } from "@/stores/types";
+import { useUIStore } from "@/stores/useUIStore";
 import { SOUND_RECT_HEIGHT, layoutSounds } from "./util/preview-layout";
 
 // Matches the `h-18` class applied to the clip in Clip.tsx.

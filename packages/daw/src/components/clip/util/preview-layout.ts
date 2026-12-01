@@ -1,4 +1,4 @@
-import type { ClipData } from "../../../stores/types";
+import type { ClipData } from "@/stores/types";
 
 export const SOUND_RECT_MIN_WIDTH = 2;
 export const SOUND_RECT_HEIGHT = 4;

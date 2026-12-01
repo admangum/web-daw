@@ -1,4 +1,4 @@
-import { playTrackInstrument } from "../../engine/sync";
+import { playTrackInstrument } from "@/engine/sync";
 
 function Pad(props: any) {
   const { children, ...rest } = props;

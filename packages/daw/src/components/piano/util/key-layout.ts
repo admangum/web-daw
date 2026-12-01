@@ -4,7 +4,7 @@ import {
   KEY_HEIGHT,
   NOTE_NAMES,
   BLACK_KEY_PITCH_CLASSES,
-} from "../constants";
+} from "@/components/piano/constants";
 
 /** Middle C (60) is C4, so note 0 is C-1. */
 export function octave(note: number) {
