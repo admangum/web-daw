@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef } from "react";
-import { engine } from "../engine/engine";
-import { useUIStore } from "../stores/useUIStore";
+import { engine } from "@/engine/engine";
+import { useUIStore } from "@/stores/useUIStore";
 
 /**
  * Reads AudioContext.currentTime directly via a requestAnimationFrame loop

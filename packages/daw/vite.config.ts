@@ -18,8 +18,7 @@ export default defineConfig({
   plugins: [iconsPlugin(), react(), tailwindcss()],
   resolve: {
     alias: {
-      "@/ui": path.resolve(import.meta.dirname, "./src/ui"),
-      "@/util": path.resolve(import.meta.dirname, "./src/util"),
+      "@": path.resolve(import.meta.dirname, "./src"),
     },
   },
   test: {

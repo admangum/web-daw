@@ -1,6 +1,6 @@
-import { usePixels } from "../hooks";
-import { useProjectStore } from "../stores/useProjectStore";
-import { useUIStore } from "../stores/useUIStore";
+import { usePixels } from "@/hooks";
+import { useProjectStore } from "@/stores/useProjectStore";
+import { useUIStore } from "@/stores/useUIStore";
 import { Grid } from "./grid/Grid";
 import { GridRow } from "./grid/GridRow";
 import { Playhead } from "./Playhead";

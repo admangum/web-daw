@@ -1,11 +1,11 @@
 import { useShallow } from "zustand/react/shallow";
-import * as Sync from "../engine/sync";
-import { useProjectStore } from "../stores/useProjectStore";
-import { useUIStore } from "../stores/useUIStore";
-import type { ClipData, TrackData } from "../stores/types";
+import * as Sync from "@/engine/sync";
+import { useProjectStore } from "@/stores/useProjectStore";
+import { useUIStore } from "@/stores/useUIStore";
+import type { ClipData, TrackData } from "@/stores/types";
 import React from "react";
 import { Clip } from "./clip/Clip";
-import { usePixels } from "../hooks";
+import { usePixels } from "@/hooks";
 import { snapToBeat } from "@/util";
 
 export const TIMELINE_WIDTH_SECONDS = 60;
