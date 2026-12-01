@@ -1,14 +1,13 @@
 import type { MouseEvent } from "react";
 import { useShallow } from "zustand/react/shallow";
+import { Clip } from "@/components/clip/Clip";
+import { TIMELINE_WIDTH_SECONDS } from "@/components/timeline/constants";
 import * as Sync from "@/engine/sync";
 import { usePixels } from "@/hooks";
 import type { ClipData, TrackData } from "@/stores/types";
 import { useProjectStore } from "@/stores/useProjectStore";
 import { useUIStore } from "@/stores/useUIStore";
 import { snapToBeat } from "@/util";
-import { Clip } from "./clip/Clip";
-
-export const TIMELINE_WIDTH_SECONDS = 60;
 
 interface Props {
   track: TrackData;

@@ -33,8 +33,10 @@ web-daw/
 │   │
 │   └── daw/                 # React DAW application
 │       ├── src/
-│       │   ├── components/  # Timeline, TrackLane, TrackHeader, Playhead, ChannelRack, and folders
-│       │   │                #   clip/ (Clip, ClipEditor), piano/, grid/, sound/, track/, transport/
+│       │   ├── components/  # ChannelRack, and one folder per area:
+│       │   │                #   timeline/ (Timeline, TimeRuler, TimeRulerSpacer, Playhead, constants)
+│       │   │                #   track/ (TrackHeader, TrackLane, TrackInstrumentSelector)
+│       │   │                #   clip/ (Clip, ClipEditor), piano/, grid/, sound/, transport/
 │       │   ├── engine/      # engine singleton, sync.ts adapter (bufferCache.ts and synth.ts are currently unused)
 │       │   ├── hooks/       # usePixels, usePressAndHold, useShortcuts
 │       │   ├── instruments/ # instrument catalog and bundled samples

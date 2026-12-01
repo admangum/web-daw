@@ -1,7 +1,7 @@
 import { ChannelRack } from "./components/ChannelRack";
-import { Timeline } from "./components/Timeline";
-import { TimeRulerSpacer } from "./components/TimeRulerSpacer";
-import { TrackHeader } from "./components/TrackHeader";
+import { Timeline } from "./components/timeline/Timeline";
+import { TimeRulerSpacer } from "./components/timeline/TimeRulerSpacer";
+import { TrackHeader } from "./components/track/TrackHeader";
 import { TransportBar } from "./components/transport/TransportBar";
 import { useShortcuts } from "./hooks";
 import { defaultShortcuts } from "./shortcuts";

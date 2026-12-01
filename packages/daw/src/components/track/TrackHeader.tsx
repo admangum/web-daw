@@ -2,7 +2,7 @@ import { useShallow } from "zustand/shallow";
 import { setTrackMuted, setTrackSoloed } from "@/engine/sync";
 import type { TrackData } from "@/stores/types";
 import { useUIStore } from "@/stores/useUIStore";
-import { TrackInstrumentSelector } from "./track/TrackInstrumentSelector";
+import { TrackInstrumentSelector } from "./TrackInstrumentSelector";
 
 interface Props {
   track: TrackData;
