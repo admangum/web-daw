@@ -1,11 +1,10 @@
-
-import { useState, useMemo } from "react";
+import { useMemo, useState } from "react";
 import { usePressAndHold } from "@/hooks";
 import type { ClipData } from "@/stores/types";
 import { useUIStore } from "@/stores/use-ui-store";
 import { Dialog } from "@/ui";
-import { ClipEditor } from "./ClipEditor";
 import { ClipContent } from "./ClipContent";
+import { ClipEditor } from "./ClipEditor";
 import { useClipEditor } from "./use-clip-editor";
 import { useClipResize } from "./use-clip-resize";
 
