@@ -1,5 +1,6 @@
 import { useMemo, useState, type PointerEvent } from "react";
 import { usePressAndHold } from "@/hooks";
+import type { InstrumentID } from "@/instruments/catalog";
 import type { ClipData } from "@/stores/types";
 import { useUIStore } from "@/stores/use-ui-store";
 import { Dialog } from "@/ui";
@@ -25,12 +26,13 @@ interface Props {
   size: Size;
   /** The clip may not be resized to end after this time, in seconds. */
   maxEndTime: number;
+  instrumentId: InstrumentID;
 }
 
 const HANDLE_CLASS =
   "absolute inset-y-0 z-10 w-1.5 cursor-ew-resize touch-none hover:bg-slate-200/40";
 
-export function Clip({ clip, onClick, pos, size, maxEndTime, ...props }: Props) {
+export function Clip({ clip, instrumentId, onClick, pos, size, maxEndTime, ...props }: Props) {
   const { isEditing, open, close } = useClipEditor(clip);
   const pixelsPerBeat = useUIStore((s) => s.pixelsPerBeat);
   const isAnyClipEditing = useUIStore((s) => s.editingClipId !== null);
@@ -110,7 +112,7 @@ export function Clip({ clip, onClick, pos, size, maxEndTime, ...props }: Props) 
             onClick(clip, useUIStore.getState().editingClipId !== null);
           }}
           {...bodyProps}
-          className="absolute h-18 cursor-grab touch-none overflow-hidden bg-slate-700/80 transition-colors delay-100 duration-300 hover:bg-slate-500/80 active:cursor-grabbing active:bg-slate-400/80"
+          className="absolute h-18 cursor-grab touch-none overflow-hidden bg-slate-800/80 transition-colors delay-100 duration-300 hover:bg-slate-700/80 active:cursor-grabbing active:bg-slate-700/80"
           style={{
             translate: `${x}px var(--tw-translate-y)`,
             width,
@@ -140,6 +142,7 @@ export function Clip({ clip, onClick, pos, size, maxEndTime, ...props }: Props) 
         <ClipEditor
           onCloseClick={close}
           clip={clip}
+          instrumentId={instrumentId}
           style={{ transformOrigin: `${clickPos.x}px ${clickPos.y}px` }}
         />
       </Dialog.Content>

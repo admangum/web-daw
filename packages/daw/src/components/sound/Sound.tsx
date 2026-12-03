@@ -21,11 +21,13 @@ export function Sound({ sound, onClick, pos, size, ...props }: Props) {
     <div
       {...props}
       onClick={(e) => onClick(e, sound)}
-      className="absolute h-full cursor-pointer overflow-hidden bg-slate-700/80 transition-colors delay-100 duration-300 hover:bg-slate-500/80 active:bg-slate-400/80"
+      className="absolute box-border h-full cursor-pointer overflow-hidden px-[1px]"
       style={{
         translate: `${pos.x}px var(--tw-translate-y)`,
         width: size.width,
       }}
-    ></div>
+    >
+      <div className="h-full w-full bg-slate-400 transition-colors duration-300 hover:bg-slate-300 active:bg-slate-300" />
+    </div>
   );
 }

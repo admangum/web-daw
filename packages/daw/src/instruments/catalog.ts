@@ -32,7 +32,7 @@ const INSTRUMENTS: [string, InstrumentDefinition][] = [
   ],
 ];
 
-type InstrumentID = (typeof INSTRUMENTS)[number][0];
+export type InstrumentID = (typeof INSTRUMENTS)[number][0];
 
 export const DEFAULT_INSTRUMENT_ID: InstrumentID = INSTRUMENTS[0][0];
 export const INSTRUMENT_MAP: Map<InstrumentID, InstrumentDefinition> = new Map(INSTRUMENTS);

@@ -1,5 +1,5 @@
 import { useCallback, useState, type CSSProperties, type MouseEvent } from "react";
-import { noteToMidiNote, type MidiNote } from "audio-engine";
+import { noteToMidiNote, type MidiNote, type Note } from "audio-engine";
 import { Grid } from "@/components/grid/Grid";
 import { GridRow } from "@/components/grid/GridRow";
 import { KEY_HEIGHT, NOTES_TOP_DOWN } from "@/components/piano/constants";
@@ -11,16 +11,18 @@ import { TimeRuler } from "@/components/timeline/TimeRuler";
 import { TimeRulerSpacer } from "@/components/timeline/TimeRulerSpacer";
 import * as Sync from "@/engine/sync";
 import { usePixels } from "@/hooks";
+import { getInstrumentDef, type InstrumentID } from "@/instruments/catalog";
 import type { ClipData, SoundData } from "@/stores/types";
 import { Button } from "@/ui";
 import { snapToGrid } from "@/util";
 
 interface Props {
   clip: ClipData;
+  instrumentId: InstrumentID;
   onCloseClick: () => void;
   style?: CSSProperties;
 }
-export function ClipEditor({ clip, onCloseClick, style }: Props) {
+export function ClipEditor({ clip, instrumentId, onCloseClick, style }: Props) {
   const { pixelsPerStep, pixelsPerBeat } = usePixels();
 
   /** The note to center on, captured once when the editor mounts */
@@ -68,10 +70,15 @@ export function ClipEditor({ clip, onCloseClick, style }: Props) {
     else soundsByNote.set(sound.midiNote, [sound]);
   }
 
+  const instrumentDef = getInstrumentDef(instrumentId);
+  const supportedNotes =
+    instrumentDef.kind === "sampler"
+      ? Object.keys(instrumentDef.options.sampleURLMap).map((note) => noteToMidiNote(note as Note))
+      : NOTES_TOP_DOWN;
   return (
     <div
       style={style}
-      className="ease size-full scale-100 border-slate-700 bg-slate-900/85 opacity-100 transition duration-300 starting:scale-0 starting:opacity-0"
+      className="ease size-full scale-100 border-slate-700 bg-slate-900 opacity-100 transition duration-300 starting:scale-0 starting:opacity-0"
     >
       <div
         ref={gridRef}
@@ -90,7 +97,7 @@ export function ClipEditor({ clip, onCloseClick, style }: Props) {
 
         {/* <!-- Bottom Left (1,0): Sticks horizontally, scrolls vertically --> */}
         <div className="sticky left-0 z-20">
-          <Keyboard onKeyPress={onPianoKeyPress} />
+          <Keyboard supportedNotes={supportedNotes} onKeyPress={onPianoKeyPress} />
         </div>
 
         {/* <!-- Bottom Right (1,1): Massive contents, free scrolling on both axes --> */}
@@ -101,6 +108,7 @@ export function ClipEditor({ clip, onCloseClick, style }: Props) {
                 id={String(midiNote)}
                 key={String(midiNote)}
                 style={{ height: `${KEY_HEIGHT}px` }}
+                enabled={supportedNotes.includes(midiNote)}
                 onGridRowClick={onGridRowClick}
               >
                 {soundsByNote.get(midiNote)?.map((sound) => {

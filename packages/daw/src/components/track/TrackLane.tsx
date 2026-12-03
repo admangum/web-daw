@@ -57,6 +57,7 @@ export function TrackLane({ track, ...props }: Props) {
         <Clip
           key={clip.id}
           clip={clip}
+          instrumentId={track.instrumentId}
           onClick={onClipClick}
           maxEndTime={TIMELINE_WIDTH_BEATS}
           pos={{ x: clip.startTime * pixelsPerBeat, y: 0 }}
