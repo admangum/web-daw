@@ -3,11 +3,11 @@ import type { Sound } from "./Sound";
 export interface ClipOptions {
   id: string;
   trackId: string;
-  /** Position on the timeline, in seconds. */
+  /** Position on the timeline, in beats. */
   startTime: number;
-  /** Duration of the clip as placed on the timeline, in seconds. */
+  /** Duration of the clip as placed on the timeline, in beats. */
   duration: number;
-  /** Offset into the source buffer where playback should begin, in seconds. */
+  /** Offset into the source buffer where playback should begin, in seconds (tempo-independent). */
   offset?: number;
   // buffer: AudioBuffer;
   sounds: Sound[];

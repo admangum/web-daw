@@ -62,7 +62,8 @@ export class Scheduler {
     }
     this.lastPosition = position;
 
-    const windowEnd = position + LOOKAHEAD_SECONDS;
+    // The lookahead is a wall-clock window; the schedule itself is in beats.
+    const windowEnd = position + (LOOKAHEAD_SECONDS * this.transport.bpm) / 60;
 
     for (const clip of this.clips) {
       if (clip.startTime + clip.duration < this.scheduledUpTo || clip.startTime >= windowEnd)
@@ -85,7 +86,7 @@ export class Scheduler {
         source.play(track.input, {
           when: this.transport.toContextTime(sound.startTime),
           offset: sound.offset,
-          duration: sound.duration,
+          duration: this.transport.beatsToSeconds(sound.duration),
         });
       }
     }

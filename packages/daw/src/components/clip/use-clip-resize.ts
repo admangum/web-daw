@@ -1,13 +1,12 @@
 import { useRef, useState, type PointerEvent } from "react";
 import { getPixels } from "@/hooks/use-pixels";
 import type { ClipData } from "@/stores/types";
-import { useProjectStore } from "@/stores/use-project-store";
 import { useUIStore } from "@/stores/use-ui-store";
 import * as Sync from "../../engine/sync";
 import { resizeClip, type ClipBounds, type ClipEdge } from "./util/resize-clip";
 
 interface Options {
-  /** The clip may not end after this time, in seconds. */
+  /** The clip may not end after this time, in beats. */
   maxEndTime: number;
   disabled?: boolean;
 }
@@ -49,18 +48,17 @@ export function useClipResize(clip: ClipData, { maxEndTime, disabled = false }: 
       const current = drag.current;
       if (!current || current.pointerId !== event.pointerId) return;
       const ui = useUIStore.getState();
-      const { pixelsPerStep, pixelsPerSecond } = getPixels(
-        ui.pixelsPerSecond,
-        useProjectStore.getState().bpm,
+      const { pixelsPerStep, pixelsPerBeat } = getPixels(
+        ui.pixelsPerBeat,
         ui.gridDivision,
         ui.gridTriplet
       );
       const next = resizeClip({
         edge: current.edge,
         ...current.origin,
-        deltaSeconds: (event.clientX - current.startX) / pixelsPerSecond,
+        deltaBeats: (event.clientX - current.startX) / pixelsPerBeat,
         pixelsPerStep,
-        pixelsPerSecond,
+        pixelsPerBeat,
         maxEndTime,
       });
       if (next.startTime === current.latest.startTime && next.duration === current.latest.duration)

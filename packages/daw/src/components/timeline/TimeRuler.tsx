@@ -1,22 +1,22 @@
 import { useUIStore } from "@/stores/use-ui-store";
-import { TIMELINE_WIDTH_SECONDS } from "./constants";
+import { BEATS_PER_BAR, TIMELINE_WIDTH_BEATS } from "./constants";
 
 export function TimeRuler() {
-  const pixelsPerSecond = useUIStore((s) => s.pixelsPerSecond);
-  const marks = Array.from({ length: TIMELINE_WIDTH_SECONDS + 1 }, (_, i) => i);
+  const pixelsPerBeat = useUIStore((s) => s.pixelsPerBeat);
+  const marks = Array.from({ length: TIMELINE_WIDTH_BEATS + 1 }, (_, i) => i);
 
   return (
     <div
       className="relative h-6 shrink-0 border-b border-slate-700"
-      style={{ width: TIMELINE_WIDTH_SECONDS * pixelsPerSecond }}
+      style={{ width: TIMELINE_WIDTH_BEATS * pixelsPerBeat }}
     >
-      {marks.map((second) => (
+      {marks.map((beat) => (
         <div
-          key={second}
+          key={beat}
           className="absolute top-0 h-full border-l border-slate-800 text-[10px] text-slate-500"
-          style={{ left: second * pixelsPerSecond }}
+          style={{ left: beat * pixelsPerBeat }}
         >
-          <span className="ml-1">{second}s</span>
+          {beat % BEATS_PER_BAR === 0 && <span className="ml-1">{beat / BEATS_PER_BAR + 1}</span>}
         </div>
       ))}
     </div>

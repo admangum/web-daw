@@ -21,7 +21,7 @@ interface Props {
   style?: CSSProperties;
 }
 export function ClipEditor({ clip, onCloseClick, style }: Props) {
-  const { pixelsPerStep, pixelsPerSecond } = usePixels();
+  const { pixelsPerStep, pixelsPerBeat } = usePixels();
 
   /** The note to center on, captured once when the editor mounts */
   const [initialNote] = useState(() => {
@@ -49,11 +49,11 @@ export function ClipEditor({ clip, onCloseClick, style }: Props) {
         clientX: e.clientX,
         rectLeft: e.currentTarget.getBoundingClientRect().left,
         pixelsPerStep,
-        pixelsPerSecond,
+        pixelsPerBeat,
         snapMethod: "floor",
       });
     // A new note is one grid step long.
-    Sync.addSoundAt(clip.id, midiNote, startTime, pixelsPerStep / pixelsPerSecond);
+    Sync.addSoundAt(clip.id, midiNote, startTime, pixelsPerStep / pixelsPerBeat);
   };
 
   const onSoundClick = (e: MouseEvent<HTMLDivElement>, sound: SoundData) => {
@@ -109,11 +109,11 @@ export function ClipEditor({ clip, onCloseClick, style }: Props) {
                       key={sound.id}
                       sound={sound}
                       pos={{
-                        x: (sound.startTime - clip.startTime) * pixelsPerSecond,
+                        x: (sound.startTime - clip.startTime) * pixelsPerBeat,
                         y: 0,
                       }}
                       size={{
-                        width: sound.duration * pixelsPerSecond,
+                        width: sound.duration * pixelsPerBeat,
                       }}
                       onClick={onSoundClick}
                     />

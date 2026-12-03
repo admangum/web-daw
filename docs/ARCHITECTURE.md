@@ -77,19 +77,19 @@ A `Clip` holds `Sound`s (a MIDI note, a start time and a duration). For each sou
 
 ### Key classes
 
-| Class          | Responsibility                                                                              |
-| -------------- | ------------------------------------------------------------------------------------------- |
-| `AudioEngine`  | Creates/resumes `AudioContext`, owns transport, mixer, tracks, scheduler                    |
-| `Transport`    | Play, pause, stop, seek, BPM, loop region; position derived from `AudioContext.currentTime` |
-| `Track`        | Instrument + effects chain + volume/mute gain stages; exposes `input`/`output`              |
-| `Mixer`        | Owns cross-track solo/mute resolution and the master bus                                    |
-| `EffectsChain` | Ordered `AudioEffect[]`; rewires on insert/remove with click-safe gain ramping              |
-| `AudioEffect`  | Abstract one-input/one-output wrapper; concrete: `GainEffect`, `PanEffect`, `FilterEffect`  |
-| `AudioSource`  | Abstract factory for single-use source nodes; concrete: `BufferSource`, `OscillatorSource`  |
-| `Instrument`   | Interface for note players (`play`, `load`, `getAudioBuffer`); concrete: `Sampler`          |
-| `Clip`         | Timeline region: `{ id, trackId, startTime, duration, offset, sounds }`                     |
-| `Sound`        | A note event inside a clip: `{ id, clipId, startTime, duration, offset, midiNote }`         |
-| `Scheduler`    | Look-ahead scheduling loop; fires clips onto tracks at the right time                       |
+| Class          | Responsibility                                                                                         |
+| -------------- | ------------------------------------------------------------------------------------------------------ |
+| `AudioEngine`  | Creates/resumes `AudioContext`, owns transport, mixer, tracks, scheduler                               |
+| `Transport`    | Play, pause, stop, seek, BPM, loop region; position (in beats) derived from `AudioContext.currentTime` |
+| `Track`        | Instrument + effects chain + volume/mute gain stages; exposes `input`/`output`                         |
+| `Mixer`        | Owns cross-track solo/mute resolution and the master bus                                               |
+| `EffectsChain` | Ordered `AudioEffect[]`; rewires on insert/remove with click-safe gain ramping                         |
+| `AudioEffect`  | Abstract one-input/one-output wrapper; concrete: `GainEffect`, `PanEffect`, `FilterEffect`             |
+| `AudioSource`  | Abstract factory for single-use source nodes; concrete: `BufferSource`, `OscillatorSource`             |
+| `Instrument`   | Interface for note players (`play`, `load`, `getAudioBuffer`); concrete: `Sampler`                     |
+| `Clip`         | Timeline region: `{ id, trackId, startTime, duration, offset, sounds }`                                |
+| `Sound`        | A note event inside a clip: `{ id, clipId, startTime, duration, offset, midiNote }`                    |
+| `Scheduler`    | Look-ahead scheduling loop; fires clips onto tracks at the right time                                  |
 
 ### Scheduling strategy (critical path)
 
@@ -158,11 +158,11 @@ Depends on `audio-engine` via `"audio-engine": "workspace:*"`.
 | ------------------- | ------------------------------------------------------------------------------------- |
 | `useProjectStore`   | `tracks: TrackData[]`, `clips: ClipData[]` (each with its `sounds`), project name/bpm |
 | `useTransportStore` | `isPlaying`, `loop`, `playbackPosition` (snapshot only — see below)                   |
-| `useUIStore`        | `selectedTrackId`, `editingTrackId`, `editingClipId`, `pixelsPerSecond`               |
+| `useUIStore`        | `selectedTrackId`, `editingTrackId`, `editingClipId`, `pixelsPerBeat`                 |
 
 Stores hold **plain serializable data only** — no `AudioNode`/`AudioBuffer`. `TrackData.instrumentId` is a key into the instrument catalog (`src/instruments/catalog.ts`), which maps it to an `InstrumentDefinition` that the engine turns into a live `Instrument`. Store actions are immutable (new arrays/objects), and components subscribe with selectors, using `useShallow` when a selector returns a new array or object.
 
-`bpm` lives in `useProjectStore` and drives the UI grid (`usePixels`, `snapToGrid`). It isn't synced to the engine's `Transport.bpm` yet, and nothing changes it at runtime.
+**Time is stored in beats.** `Clip.startTime`/`duration` and `Sound.startTime`/`duration`, the transport position and the loop region are all in beats, and the UI zoom is `pixelsPerBeat`. Seconds only exist at the Web Audio boundary: `Transport.toContextTime` and `Transport.beatsToSeconds` convert using the current bpm, and `Scheduler` converts the 100 ms lookahead into beats. (`Sound.offset`, the offset into a sample buffer, stays in seconds.) Because of this, changing the tempo is O(1): `sync.setBpm` updates `useProjectStore.bpm` and calls `Transport.setBpm`, which re-anchors at the current beat so playback stays continuous. No clip or sound data is rewritten, the engine graph isn't rebuilt, and clips and grid lines keep their pixel positions. Notes already queued in the current lookahead window play at the old tempo.
 
 ### Store/engine sync layer (`src/engine/sync.ts`)
 
@@ -178,7 +178,7 @@ Ordering: the engine is updated first, then the store, so a failure never leaves
 
 ```
 <App>                            ← registers keyboard shortcuts (useShortcuts)
-  <TransportBar />               ← play/pause, stop, + Add Track, bpm readout
+  <TransportBar />               ← play/pause, stop, + Add Track, bpm input
   <div id="main">
     <TimeRulerSpacer /> + <TrackHeader />*   ← name, instrument select, mute, solo
     <Timeline>
@@ -221,7 +221,7 @@ type Project = {
 
 **Deferred decisions worth flagging when this is built:**
 
-- _Musical time_: `Clip.startTime` and `Sound.startTime` are absolute seconds. The UI snaps to beats from `bpm`, but stored times don't move when `bpm` changes — a bars/beats representation (or a conversion on change) is needed before BPM can change mid-project.
+- _Tempo map_: there is a single project-wide `bpm` and a fixed 4/4 ruler. Tempo automation or meter changes would need a tempo map in `Transport` (beats ↔ seconds becomes piecewise, meaning no single formula would cover the entire timeline); stored beat positions wouldn't change.
 - _Undo/redo_: not in scope, but `useProjectStore` is kept flat/normalized so a temporal middleware (e.g. `zundo`) can be added later without a rewrite.
 
 ---

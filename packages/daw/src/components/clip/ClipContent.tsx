@@ -10,10 +10,10 @@ interface Props extends ComponentProps<"div"> {
   clip: ClipData;
 }
 export function ClipContent({ clip, children, ...props }: Props) {
-  const pixelsPerSecond = useUIStore((s) => s.pixelsPerSecond);
+  const pixelsPerBeat = useUIStore((s) => s.pixelsPerBeat);
   const rects = useMemo(
-    () => layoutSounds(clip, pixelsPerSecond, CLIP_HEIGHT),
-    [clip, pixelsPerSecond]
+    () => layoutSounds(clip, pixelsPerBeat, CLIP_HEIGHT),
+    [clip, pixelsPerBeat]
   );
 
   return (

@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ClipEditor } from "@/components/clip/ClipEditor";
 import * as Sync from "@/engine/sync";
 import type { ClipData } from "@/stores/types";
-import { useProjectStore } from "@/stores/use-project-store";
 import { useUIStore } from "@/stores/use-ui-store";
 
 vi.mock("@/engine/sync", () => ({
@@ -45,9 +44,8 @@ function clickRow(clientX: number) {
 beforeEach(() => {
   vi.clearAllMocks();
   Element.prototype.scrollTo = vi.fn();
-  // 120 bpm at 80px/s: a beat is 40px (0.5s).
-  useUIStore.setState({ pixelsPerSecond: 80, gridDivision: 1, gridTriplet: false });
-  useProjectStore.setState({ bpm: 120 });
+  // A beat is 40px. Layout is in beats, so bpm doesn't matter here.
+  useUIStore.setState({ pixelsPerBeat: 40, gridDivision: 1, gridTriplet: false });
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -64,17 +62,17 @@ afterEach(() => {
 describe("ClipEditor", () => {
   it("adds a one-beat note on the default grid", () => {
     render();
-    clickRow(50); // floors to the beat at 40px => 0.5s into the clip
+    clickRow(50); // floors to the beat at 40px => 1 beat into the clip
 
-    expect(Sync.addSoundAt).toHaveBeenCalledWith("c1", expect.any(Number), 4.5, 0.5);
+    expect(Sync.addSoundAt).toHaveBeenCalledWith("c1", expect.any(Number), 5, 1);
   });
 
   it("snaps a new note to the grid step and makes it one step long", () => {
-    useUIStore.setState({ gridDivision: 1 / 4 }); // 10px, 0.125s
+    useUIStore.setState({ gridDivision: 1 / 4 }); // 10px, 0.25 beat
     render();
-    clickRow(37); // floors to 30px => 0.375s into the clip
+    clickRow(37); // floors to 30px => 0.75 beat into the clip
 
-    expect(Sync.addSoundAt).toHaveBeenCalledWith("c1", expect.any(Number), 4.375, 0.125);
+    expect(Sync.addSoundAt).toHaveBeenCalledWith("c1", expect.any(Number), 4.75, 0.25);
   });
 
   it("uses a triplet step length when triplets are on", () => {
@@ -83,8 +81,8 @@ describe("ClipEditor", () => {
     clickRow(30); // floors to 2 steps => 26.67px
 
     const [, , startTime, duration] = vi.mocked(Sync.addSoundAt).mock.calls[0]!;
-    expect(startTime).toBeCloseTo(4 + 1 / 3);
-    expect(duration).toBeCloseTo(1 / 6);
+    expect(startTime).toBeCloseTo(4 + 2 / 3);
+    expect(duration).toBeCloseTo(1 / 3);
   });
 
   it("draws a note as wide as its duration", () => {
@@ -95,7 +93,7 @@ describe("ClipEditor", () => {
           id: "s1",
           clipId: "c1",
           startTime: 4,
-          duration: 0.125,
+          duration: 0.25,
           offset: 0,
           midiNote: 60 as never,
         },

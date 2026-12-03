@@ -19,7 +19,7 @@ export interface SoundRect {
  */
 export function layoutSounds(
   clip: ClipData,
-  pixelsPerSecond: number,
+  pixelsPerBeat: number,
   availableHeight: number
 ): SoundRect[] {
   const usableHeight = availableHeight - 2 * PREVIEW_PADDING;
@@ -31,7 +31,7 @@ export function layoutSounds(
   const notes = [...new Set(clip.sounds.map((s) => s.midiNote))].sort((a, b) => b - a);
   const rowByNote = new Map(notes.slice(0, maxRows).map((note, i) => [note, i]));
   const rowCount = rowByNote.size;
-  const clipWidth = clip.duration * pixelsPerSecond;
+  const clipWidth = clip.duration * pixelsPerBeat;
 
   const rowY = (row: number) =>
     rowCount === 1
@@ -41,7 +41,7 @@ export function layoutSounds(
   const rects: SoundRect[] = [];
   for (const sound of clip.sounds) {
     const row = rowByNote.get(sound.midiNote);
-    const x = (sound.startTime - clip.startTime) * pixelsPerSecond;
+    const x = (sound.startTime - clip.startTime) * pixelsPerBeat;
     // Sounds outside the clip's window (it may have been resized) are not shown.
     if (row === undefined || x < 0 || x >= clipWidth) {
       continue;
@@ -50,7 +50,7 @@ export function layoutSounds(
       id: sound.id,
       x,
       y: rowY(row),
-      width: Math.max(SOUND_RECT_MIN_WIDTH, sound.duration * pixelsPerSecond),
+      width: Math.max(SOUND_RECT_MIN_WIDTH, sound.duration * pixelsPerBeat),
     });
   }
   return rects;

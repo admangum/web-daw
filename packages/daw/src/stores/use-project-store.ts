@@ -6,6 +6,7 @@ interface ProjectState {
   bpm: number;
   tracks: TrackData[];
   clips: ClipData[];
+  setBpm: (bpm: number) => void;
   addTrack: (track: TrackData) => void;
   removeTrack: (id: string) => void;
   updateTrack: (id: string, patch: Partial<TrackData>) => void;
@@ -26,6 +27,8 @@ export const useProjectStore = create<ProjectState>((set) => ({
   bpm: 120,
   tracks: [],
   clips: [],
+  setBpm: (bpm) => set({ bpm }),
+
   addTrack: (track) => set((s) => ({ tracks: [...s.tracks, track] })),
 
   removeTrack: (id) =>

@@ -46,9 +46,13 @@ class FakeBufferSourceNode extends FakeAudioNode {
   buffer: unknown = null;
   started = false;
   startedAt = 0;
-  start(when = 0): void {
+  startedOffset = 0;
+  startedDuration: number | undefined;
+  start(when = 0, offset = 0, duration?: number): void {
     this.started = true;
     this.startedAt = when;
+    this.startedOffset = offset;
+    this.startedDuration = duration;
   }
 }
 
@@ -75,12 +79,16 @@ export class FakeAudioContext {
   currentTime = 0;
   state: "running" | "suspended" = "suspended";
   destination = new FakeAudioNode();
+  /** Every buffer source created, in order, so tests can inspect how it was started. */
+  bufferSources: FakeBufferSourceNode[] = [];
 
   createGain() {
     return new FakeGainNode() as unknown as GainNode;
   }
   createBufferSource() {
-    return new FakeBufferSourceNode() as unknown as AudioBufferSourceNode;
+    const node = new FakeBufferSourceNode();
+    this.bufferSources.push(node);
+    return node as unknown as AudioBufferSourceNode;
   }
   createOscillator() {
     return new FakeOscillatorNode() as unknown as OscillatorNode;

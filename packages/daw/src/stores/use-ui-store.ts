@@ -5,14 +5,15 @@ interface UIState {
   selectedTrackId: string | null;
   editingTrackId: string | null;
   editingClipId: string | null;
-  pixelsPerSecond: number;
+  /** Horizontal zoom. Layout is in beats, so it is independent of bpm. */
+  pixelsPerBeat: number;
   /** Grid step as a multiple of one beat. */
   gridDivision: GridDivision;
   gridTriplet: boolean;
   setSelectedTrackId: (id: string | null) => void;
   setEditingTrackId: (id: string | null) => void;
   setEditingClipId: (id: string | null) => void;
-  setPixelsPerSecond: (value: number) => void;
+  setPixelsPerBeat: (value: number) => void;
   setGridDivision: (value: GridDivision) => void;
   setGridTriplet: (value: boolean) => void;
 }
@@ -21,13 +22,13 @@ export const useUIStore = create<UIState>((set) => ({
   selectedTrackId: null,
   editingTrackId: null,
   editingClipId: null,
-  pixelsPerSecond: 200,
+  pixelsPerBeat: 100,
   gridDivision: 1,
   gridTriplet: false,
   setSelectedTrackId: (selectedTrackId) => set({ selectedTrackId }),
   setEditingTrackId: (editingTrackId) => set({ editingTrackId }),
   setEditingClipId: (editingClipId) => set({ editingClipId }),
-  setPixelsPerSecond: (pixelsPerSecond) => set({ pixelsPerSecond }),
+  setPixelsPerBeat: (pixelsPerBeat) => set({ pixelsPerBeat }),
   setGridDivision: (gridDivision) => set({ gridDivision }),
   setGridTriplet: (gridTriplet) => set({ gridTriplet }),
 }));
