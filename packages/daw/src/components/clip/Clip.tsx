@@ -32,7 +32,7 @@ const HANDLE_CLASS =
 
 export function Clip({ clip, onClick, pos, size, maxEndTime, ...props }: Props) {
   const { isEditing, open, close } = useClipEditor(clip);
-  const pixelsPerSecond = useUIStore((s) => s.pixelsPerSecond);
+  const pixelsPerBeat = useUIStore((s) => s.pixelsPerBeat);
   const isAnyClipEditing = useUIStore((s) => s.editingClipId !== null);
   const { preview: resizePreview, getHandleProps } = useClipResize(clip, {
     maxEndTime,
@@ -94,10 +94,10 @@ export function Clip({ clip, onClick, pos, size, maxEndTime, ...props }: Props) 
   let x = pos.x;
   let width = size.width;
   if (resizePreview) {
-    x = resizePreview.startTime * pixelsPerSecond;
-    width = Math.max(4, resizePreview.duration * pixelsPerSecond);
+    x = resizePreview.startTime * pixelsPerBeat;
+    width = Math.max(4, resizePreview.duration * pixelsPerBeat);
   } else if (movePreview !== null) {
-    x = movePreview * pixelsPerSecond;
+    x = movePreview * pixelsPerBeat;
   }
 
   return (

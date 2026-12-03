@@ -16,7 +16,14 @@ import { engine } from "./engine";
  * the store claiming something the engine didn't do. Clip/sound operations are
  * the exception: they change the store first because pushClipsToEngine()
  * rebuilds the engine graph from it.
+ *
+ * Units: all clip/sound times and the transport position are in beats. Only the audio-engine
+ * converts to seconds, using the transport's bpm.
  */
+
+export const MIN_BPM = 20;
+export const MAX_BPM = 300;
+const DEFAULT_CLIP_BEATS = 10;
 
 function pushClipsToEngine(): void {
   const clips = useProjectStore.getState().clips;
@@ -114,8 +121,20 @@ export function playTrackInstrument(id: string, note: Note | MidiNote): void {
   track?.playInstrument(note);
 }
 
+/**
+ * Changes the project tempo. Clip and sound times are stored in beats, so this is O(1): no stored
+ * data changes and the engine graph doesn't need rebuilding. The transport re-anchors itself so
+ * playback continues from the same beat.
+ */
+export function setBpm(bpm: number): void {
+  const clamped = Math.min(MAX_BPM, Math.max(MIN_BPM, bpm));
+  if (!Number.isFinite(clamped)) return;
+  engine.transport.setBpm(clamped);
+  useProjectStore.getState().setBpm(clamped);
+}
+
 export function addClipAt(trackId: string, startTime: number): void {
-  const duration = 5;
+  const duration = DEFAULT_CLIP_BEATS;
 
   const clip: ClipData = {
     id: crypto.randomUUID(),
@@ -130,7 +149,7 @@ export function addClipAt(trackId: string, startTime: number): void {
 }
 
 /**
- * Changes a clip's window on the timeline. Sounds keep their absolute start times, so sounds
+ * Changes a clip's window on the timeline. Sounds keep their absolute start beats, so sounds
  * outside the new window are preserved but not played.
  */
 export function resizeClip(id: string, bounds: { startTime: number; duration: number }): void {
@@ -139,7 +158,7 @@ export function resizeClip(id: string, bounds: { startTime: number; duration: nu
 }
 
 /**
- * Moves a clip so it starts at `startTime`. Sounds hold absolute start times, so they shift by the
+ * Moves a clip so it starts at `startTime`. Sounds hold absolute start beats, so they shift by the
  * same amount and keep their place within the clip.
  */
 export function moveClip(id: string, startTime: number): void {
@@ -163,7 +182,7 @@ export function addSoundAt(
   clipId: string,
   midiNote: MidiNote,
   startTime: number,
-  duration: number = 0.5
+  duration: number = 1
 ) {
   const sound: SoundData = {
     id: crypto.randomUUID(),

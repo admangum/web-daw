@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { getPixels } from "@/hooks/use-pixels";
 import type { ClipData } from "@/stores/types";
-import { useProjectStore } from "@/stores/use-project-store";
 import { useUIStore } from "@/stores/use-ui-store";
 import * as Sync from "../../engine/sync";
 import { moveClip } from "./util/move-clip";
@@ -10,7 +9,7 @@ import { moveClip } from "./util/move-clip";
 export const DRAG_THRESHOLD_PX = 4;
 
 interface Options {
-  /** The clip may not end after this time, in seconds. */
+  /** The clip may not end after this time, in beats. */
   maxEndTime: number;
   disabled?: boolean;
 }
@@ -70,18 +69,17 @@ export function useClipMove(clip: ClipData, { maxEndTime, disabled = false }: Op
       current.moved = true;
       didDrag.current = true;
       const ui = useUIStore.getState();
-      const { pixelsPerStep, pixelsPerSecond } = getPixels(
-        ui.pixelsPerSecond,
-        useProjectStore.getState().bpm,
+      const { pixelsPerStep, pixelsPerBeat } = getPixels(
+        ui.pixelsPerBeat,
         ui.gridDivision,
         ui.gridTriplet
       );
       const next = moveClip({
         startTime: current.origin,
         duration: clip.duration,
-        deltaSeconds: dx / pixelsPerSecond,
+        deltaBeats: dx / pixelsPerBeat,
         pixelsPerStep,
-        pixelsPerSecond,
+        pixelsPerBeat,
         maxEndTime,
       });
       current.latest = next;

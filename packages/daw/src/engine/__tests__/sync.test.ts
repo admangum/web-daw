@@ -3,10 +3,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { engine } from "@/engine/engine";
 import {
   addSoundAt,
+  MAX_BPM,
+  MIN_BPM,
   moveClip,
   removeSound,
   resizeClip,
   seek,
+  setBpm,
   setTrackInstrument,
   stop,
 } from "@/engine/sync";
@@ -20,7 +23,7 @@ vi.mock("@/engine/engine", () => ({
     stop: vi.fn(),
     getTrack: vi.fn(),
     setClips: vi.fn(),
-    transport: { seek: vi.fn(), getPosition: vi.fn(() => 0) },
+    transport: { seek: vi.fn(), getPosition: vi.fn(() => 0), setBpm: vi.fn() },
   },
 }));
 
@@ -155,7 +158,7 @@ describe("addSoundAt", () => {
       clipId: "c1",
       midiNote: MIDI_C4,
       startTime: 1,
-      duration: 0.5,
+      duration: 1,
       offset: 0,
     });
   });
@@ -282,5 +285,43 @@ describe("removeSound", () => {
 
     expect(() => removeSound("c1", "missing")).not.toThrow();
     expect(useProjectStore.getState().clips[0].sounds).toEqual([sound]);
+  });
+});
+
+describe("setBpm", () => {
+  beforeEach(() => {
+    useProjectStore.setState({ bpm: 120 });
+  });
+
+  it("updates the store and the engine transport", () => {
+    setBpm(90);
+
+    expect(useProjectStore.getState().bpm).toBe(90);
+    expect(engine.transport.setBpm).toHaveBeenCalledWith(90);
+  });
+
+  it("leaves clips and sounds untouched, because times are stored in beats", () => {
+    const clip = makeClip({ sounds: [makeSound({ startTime: 5 })] });
+    useProjectStore.setState({ clips: [clip] });
+
+    setBpm(60);
+
+    expect(useProjectStore.getState().clips[0]).toBe(clip);
+    expect(engine.setClips).not.toHaveBeenCalled();
+  });
+
+  it("clamps to the supported range", () => {
+    setBpm(1000);
+    expect(useProjectStore.getState().bpm).toBe(MAX_BPM);
+
+    setBpm(1);
+    expect(useProjectStore.getState().bpm).toBe(MIN_BPM);
+  });
+
+  it("ignores a value that is not a number", () => {
+    setBpm(NaN);
+
+    expect(useProjectStore.getState().bpm).toBe(120);
+    expect(engine.transport.setBpm).not.toHaveBeenCalled();
   });
 });

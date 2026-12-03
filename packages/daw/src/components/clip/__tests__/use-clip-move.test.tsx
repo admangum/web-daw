@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useClipMove } from "@/components/clip/use-clip-move";
 import * as Sync from "@/engine/sync";
 import type { ClipData } from "@/stores/types";
-import { useProjectStore } from "@/stores/use-project-store";
 import { useUIStore } from "@/stores/use-ui-store";
 
 vi.mock("@/engine/sync", () => ({
@@ -61,9 +60,8 @@ const consume = (event: ReturnType<typeof clickEvent>) => result.consumeDragClic
 
 beforeEach(() => {
   vi.clearAllMocks();
-  // 120 bpm at 80px/s: a beat is 40px (0.5s), so an 80px drag is 1s.
-  useUIStore.setState({ pixelsPerSecond: 80, gridDivision: 1, gridTriplet: false });
-  useProjectStore.setState({ bpm: 120 });
+  // A beat is 40px, so an 80px drag is 2 beats. Layout is in beats, so bpm doesn't matter here.
+  useUIStore.setState({ pixelsPerBeat: 40, gridDivision: 1, gridTriplet: false });
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -82,13 +80,13 @@ describe("useClipMove", () => {
   it("previews a drag and commits the new start time on release", () => {
     down(0);
     move(80);
-    expect(result.preview).toBe(5);
+    expect(result.preview).toBe(6);
 
     up(80);
 
     expect(result.preview).toBeNull();
     expect(Sync.moveClip).toHaveBeenCalledTimes(1);
-    expect(Sync.moveClip).toHaveBeenCalledWith("c1", 5);
+    expect(Sync.moveClip).toHaveBeenCalledWith("c1", 6);
   });
 
   it("ignores movement below the drag threshold", () => {
@@ -103,17 +101,17 @@ describe("useClipMove", () => {
 
   it("snaps the preview to the nearest beat", () => {
     down(0);
-    move(30); // 0.375s => 4.375s, nearest beat is 4.5s
+    move(30); // 0.75 beat => beat 4.75, nearest beat is 5
 
-    expect(result.preview).toBe(4.5);
+    expect(result.preview).toBe(5);
   });
 
   it("snaps the preview to the current grid interval", () => {
-    useUIStore.setState({ gridDivision: 1 / 2 }); // a step is 20px, or 0.25s
+    useUIStore.setState({ gridDivision: 1 / 2 }); // a step is 20px, or 0.5 beat
     down(0);
-    move(25); // 0.3125s => 4.3125s, nearest step is 4.25s
+    move(25); // 0.625 beat => beat 4.625, nearest step is 4.5
 
-    expect(result.preview).toBe(4.25);
+    expect(result.preview).toBe(4.5);
   });
 
   it("does not commit when the drag ends where it started", () => {
@@ -155,7 +153,7 @@ describe("useClipMove", () => {
     beforeEach(() => {
       down(0);
       move(80);
-      expect(result.preview).toBe(5);
+      expect(result.preview).toBe(6);
       render(true);
     });
 
@@ -189,7 +187,7 @@ describe("useClipMove", () => {
       move(80);
       up(80);
 
-      expect(Sync.moveClip).toHaveBeenCalledWith("c1", 5);
+      expect(Sync.moveClip).toHaveBeenCalledWith("c1", 6);
     });
   });
 

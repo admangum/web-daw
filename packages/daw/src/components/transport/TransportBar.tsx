@@ -1,15 +1,47 @@
-import { addTrack, pause, play, stop } from "@/engine/sync";
+import { useState } from "react";
+import { addTrack, MAX_BPM, MIN_BPM, pause, play, setBpm, stop } from "@/engine/sync";
 import { useProjectStore } from "@/stores/use-project-store";
 import { useTransportStore } from "@/stores/use-transport-store";
 
+function BpmInput() {
+  const bpm = useProjectStore((s) => s.bpm);
+  // While editing, hold the raw text so partial entries like "1" aren't clamped mid-typing.
+  const [draft, setDraft] = useState<string | null>(null);
+
+  const commit = () => {
+    const value = Number(draft);
+    if (draft !== null && draft.trim() !== "" && Number.isFinite(value)) setBpm(value);
+    setDraft(null);
+  };
+
+  return (
+    <label className="flex items-center gap-1 text-sm font-light text-slate-300">
+      <input
+        type="number"
+        aria-label="BPM"
+        min={MIN_BPM}
+        max={MAX_BPM}
+        value={draft ?? bpm}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") e.currentTarget.blur();
+          if (e.key === "Escape") setDraft(null);
+        }}
+        className="w-16 rounded bg-slate-800 px-1.5 py-0.5 text-slate-200"
+      />
+      bpm
+    </label>
+  );
+}
+
 export function TransportBar() {
   const isPlaying = useTransportStore((s) => s.isPlaying);
-  const bpm = useProjectStore((s) => s.bpm);
   return (
     <div className="flex h-22 shrink-0 items-center border-b border-slate-800 px-4">
       <div className="flex flex-col">
         <h1 className="flex-1/3 text-2xl font-light text-slate-300">Untitled</h1>
-        <div className="flex-1/3 text-sm font-light text-slate-300">{bpm} bpm</div>
+        <BpmInput />
       </div>
       <div className="flex flex-1/3 justify-center"></div>
       <div className="flex flex-1/3 justify-end">

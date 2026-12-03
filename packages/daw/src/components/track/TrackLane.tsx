@@ -1,7 +1,7 @@
 import type { MouseEvent } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { Clip } from "@/components/clip/Clip";
-import { TIMELINE_WIDTH_SECONDS } from "@/components/timeline/constants";
+import { TIMELINE_WIDTH_BEATS } from "@/components/timeline/constants";
 import * as Sync from "@/engine/sync";
 import { usePixels } from "@/hooks";
 import type { ClipData, TrackData } from "@/stores/types";
@@ -15,7 +15,7 @@ interface Props {
 
 export function TrackLane({ track, ...props }: Props) {
   const isSelected = useUIStore((s) => s.selectedTrackId === track.id);
-  const { pixelsPerStep, pixelsPerSecond } = usePixels();
+  const { pixelsPerStep, pixelsPerBeat } = usePixels();
   const clips = useProjectStore(useShallow((s) => s.clips.filter((c) => c.trackId === track.id)));
 
   const onClick = (e: MouseEvent) => {
@@ -28,7 +28,7 @@ export function TrackLane({ track, ...props }: Props) {
       clientX: e.clientX,
       rectLeft: e.currentTarget.getBoundingClientRect().left,
       pixelsPerStep,
-      pixelsPerSecond,
+      pixelsPerBeat,
       snapMethod: "floor",
     });
     Sync.addClipAt(track.id, startTime);
@@ -49,7 +49,7 @@ export function TrackLane({ track, ...props }: Props) {
       {...props}
       className={`relative h-18 shrink-0 border-b border-slate-700 ${bg}`}
       style={{
-        width: TIMELINE_WIDTH_SECONDS * pixelsPerSecond,
+        width: TIMELINE_WIDTH_BEATS * pixelsPerBeat,
       }}
       onClick={onClick}
     >
@@ -58,9 +58,9 @@ export function TrackLane({ track, ...props }: Props) {
           key={clip.id}
           clip={clip}
           onClick={onClipClick}
-          maxEndTime={TIMELINE_WIDTH_SECONDS}
-          pos={{ x: clip.startTime * pixelsPerSecond, y: 0 }}
-          size={{ width: Math.max(4, clip.duration * pixelsPerSecond) }}
+          maxEndTime={TIMELINE_WIDTH_BEATS}
+          pos={{ x: clip.startTime * pixelsPerBeat, y: 0 }}
+          size={{ width: Math.max(4, clip.duration * pixelsPerBeat) }}
         />
       ))}
     </div>

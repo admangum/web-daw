@@ -10,7 +10,7 @@ import { useUIStore } from "@/stores/use-ui-store";
  */
 interface Props {
   /**
-   * Offset of the playhead from the beginning of the track in milliseconds.
+   * Offset of the playhead from the beginning of the track, in beats.
    * Useful when showing the playhead in the clip editor.
    */
   offset?: number;
@@ -18,12 +18,12 @@ interface Props {
 
 export function Playhead({ offset = 0 }: Props) {
   const lineRef = useRef<HTMLDivElement>(null);
-  const pixelsPerSecond = useUIStore((s) => s.pixelsPerSecond);
+  const pixelsPerBeat = useUIStore((s) => s.pixelsPerBeat);
 
   const updatePosition = useEffectEvent(() => {
     const position = Math.max(getTransportPosition() - offset, 0);
     if (lineRef.current) {
-      lineRef.current.style.transform = `translateX(${position * pixelsPerSecond}px)`;
+      lineRef.current.style.transform = `translateX(${position * pixelsPerBeat}px)`;
     }
   });
 
