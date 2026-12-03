@@ -10,7 +10,7 @@ export function ButtonBase({ children, ref, className, ...props }: PropsWithChil
   return (
     <button
       className={cx(
-        "flex cursor-pointer items-center justify-center rounded bg-slate-800 text-sm font-medium text-slate-200 hover:bg-slate-700",
+        "flex cursor-pointer items-center justify-center rounded bg-slate-700 text-sm font-medium text-slate-200 hover:bg-slate-600",
         className
       )}
       ref={ref}

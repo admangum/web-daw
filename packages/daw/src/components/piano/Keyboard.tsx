@@ -5,6 +5,7 @@ import { KEY_HEIGHT, MIDI_NOTE_COUNT, NOTES_TOP_DOWN } from "./constants";
 import { isBlackKey, isC, noteName } from "./util/key-layout";
 
 interface KeyboardProps {
+  supportedNotes: MidiNote[];
   /** Called with the key's MIDI note when it is pressed. */
   onKeyPress?: (midiNote: MidiNote) => void;
   /** Called with the key's MIDI note when the pointer releases it or leaves it while dragging. */
@@ -26,6 +27,7 @@ export function Keyboard({
   onKeyPress,
   onKeyRelease,
   pressedNotes = NO_NOTES,
+  supportedNotes,
   className,
 }: KeyboardProps) {
   const heldRef = useRef<MidiNote | null>(null);
@@ -72,7 +74,7 @@ export function Keyboard({
     <div
       role="group"
       aria-label="Piano keyboard"
-      className={cx("touch-pan-y overflow-x-hidden bg-slate-200 select-none", className)}
+      className={cx("touch-pan-y overflow-x-hidden bg-slate-800/40 select-none", className)}
       onClick={(event) => event.stopPropagation()}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
@@ -81,7 +83,12 @@ export function Keyboard({
     >
       <div style={{ height: MIDI_NOTE_COUNT * KEY_HEIGHT }}>
         {NOTES_TOP_DOWN.map((note) => (
-          <KeyboardKey key={note} note={note} pressed={pressed.has(note)} />
+          <KeyboardKey
+            key={note}
+            note={note}
+            pressed={pressed.has(note)}
+            enabled={supportedNotes.includes(note)}
+          />
         ))}
       </div>
     </div>
@@ -89,20 +96,26 @@ export function Keyboard({
 }
 
 const KeyboardKey = memo(function KeyboardKey({
+  enabled,
   note,
   pressed,
 }: {
+  enabled: boolean;
   note: MidiNote;
   pressed: boolean;
 }) {
   const black = isBlackKey(note);
-  const faceColor = black
-    ? pressed
-      ? "bg-slate-800 shadow-sm"
-      : "bg-slate-900 shadow-md"
-    : pressed
-      ? "bg-slate-300 shadow-[inset_0_1px_3px_rgba(0,0,0,0.3)]"
-      : "bg-slate-100";
+  const faceColor = enabled
+    ? black
+      ? pressed
+        ? "bg-slate-800 shadow-sm"
+        : "bg-slate-900 shadow-md"
+      : pressed
+        ? "bg-slate-300 shadow-[inset_0_1px_3px_rgba(0,0,0,0.3)]"
+        : "bg-slate-100"
+    : "transparent";
+  const pointerEvents = enabled ? "pointer-events-auto" : "pointer-events-none";
+  const border = enabled ? "border-b border-slate-400" : "border-b border-slate-800";
   return (
     <div
       data-note={note}
@@ -110,8 +123,14 @@ const KeyboardKey = memo(function KeyboardKey({
       aria-label={noteName(note)}
       aria-pressed={pressed}
       className={cx(
-        "relative box-border w-full cursor-pointer border-b border-slate-400",
-        black ? "bg-slate-200" : "bg-slate-100"
+        "relative box-border w-full cursor-pointer",
+        border,
+        enabled
+          ? black
+            ? "bg-slate-200"
+            : "bg-slate-100"
+          : "bg-[repeating-linear-gradient(135deg,--alpha(var(--color-slate-200)/12%)_0,--alpha(var(--color-slate-200)/12%)_1px,transparent_0,transparent_50%)] bg-size-[10px_10px] bg-top-left",
+        pointerEvents
       )}
       style={{ height: KEY_HEIGHT }}
     >

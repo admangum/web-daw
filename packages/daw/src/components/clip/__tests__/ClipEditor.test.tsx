@@ -28,7 +28,7 @@ let root: Root | null;
 
 function render(c: ClipData = clip) {
   act(() => {
-    root!.render(<ClipEditor clip={c} onCloseClick={vi.fn()} />);
+    root!.render(<ClipEditor clip={c} onCloseClick={vi.fn()} instrumentId="" />);
   });
 }
 

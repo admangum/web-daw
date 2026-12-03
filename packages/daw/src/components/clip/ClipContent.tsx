@@ -28,7 +28,7 @@ export function ClipContent({ clip, children, ...props }: Props) {
             translate: `${r.x}px ${r.y}px`,
           }}
         >
-          <div className="pointer-events-none h-full w-full rounded-[1px] bg-slate-200/80" />
+          <div className="pointer-events-none h-full w-full rounded-[1px] bg-slate-400" />
         </div>
       ))}
       {children}
