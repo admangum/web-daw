@@ -62,7 +62,7 @@ const consume = (event: ReturnType<typeof clickEvent>) => result.consumeDragClic
 beforeEach(() => {
   vi.clearAllMocks();
   // 120 bpm at 80px/s: a beat is 40px (0.5s), so an 80px drag is 1s.
-  useUIStore.setState({ pixelsPerSecond: 80 });
+  useUIStore.setState({ pixelsPerSecond: 80, gridDivision: 1, gridTriplet: false });
   useProjectStore.setState({ bpm: 120 });
   container = document.createElement("div");
   document.body.appendChild(container);
@@ -106,6 +106,14 @@ describe("useClipMove", () => {
     move(30); // 0.375s => 4.375s, nearest beat is 4.5s
 
     expect(result.preview).toBe(4.5);
+  });
+
+  it("snaps the preview to the current grid interval", () => {
+    useUIStore.setState({ gridDivision: 1 / 2 }); // a step is 20px, or 0.25s
+    down(0);
+    move(25); // 0.3125s => 4.3125s, nearest step is 4.25s
+
+    expect(result.preview).toBe(4.25);
   });
 
   it("does not commit when the drag ends where it started", () => {

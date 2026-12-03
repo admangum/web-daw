@@ -48,15 +48,18 @@ export function useClipResize(clip: ClipData, { maxEndTime, disabled = false }: 
     onPointerMove: (event: PointerEvent<HTMLElement>) => {
       const current = drag.current;
       if (!current || current.pointerId !== event.pointerId) return;
-      const { pixelsPerBeat, pixelsPerSecond } = getPixels(
-        useUIStore.getState().pixelsPerSecond,
-        useProjectStore.getState().bpm
+      const ui = useUIStore.getState();
+      const { pixelsPerStep, pixelsPerSecond } = getPixels(
+        ui.pixelsPerSecond,
+        useProjectStore.getState().bpm,
+        ui.gridDivision,
+        ui.gridTriplet
       );
       const next = resizeClip({
         edge: current.edge,
         ...current.origin,
         deltaSeconds: (event.clientX - current.startX) / pixelsPerSecond,
-        pixelsPerBeat,
+        pixelsPerStep,
         pixelsPerSecond,
         maxEndTime,
       });

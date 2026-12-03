@@ -7,7 +7,7 @@ import { usePixels } from "@/hooks";
 import type { ClipData, TrackData } from "@/stores/types";
 import { useProjectStore } from "@/stores/use-project-store";
 import { useUIStore } from "@/stores/use-ui-store";
-import { snapToBeat } from "@/util";
+import { snapToGrid } from "@/util";
 
 interface Props {
   track: TrackData;
@@ -15,7 +15,7 @@ interface Props {
 
 export function TrackLane({ track, ...props }: Props) {
   const isSelected = useUIStore((s) => s.selectedTrackId === track.id);
-  const { pixelsPerBeat, pixelsPerSecond } = usePixels();
+  const { pixelsPerStep, pixelsPerSecond } = usePixels();
   const clips = useProjectStore(useShallow((s) => s.clips.filter((c) => c.trackId === track.id)));
 
   const onClick = (e: MouseEvent) => {
@@ -24,10 +24,10 @@ export function TrackLane({ track, ...props }: Props) {
     if (e.target !== e.currentTarget) {
       return;
     }
-    const startTime = snapToBeat({
+    const startTime = snapToGrid({
       clientX: e.clientX,
       rectLeft: e.currentTarget.getBoundingClientRect().left,
-      pixelsPerBeat,
+      pixelsPerStep,
       pixelsPerSecond,
       snapMethod: "floor",
     });

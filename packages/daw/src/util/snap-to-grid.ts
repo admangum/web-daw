@@ -1,23 +1,24 @@
-interface SnapToBeatOptions {
+interface SnapToGridOptions {
   clientX: number;
   /** Left edge of the element the click is measured against (`rect.left`). */
   rectLeft: number;
-  pixelsPerBeat: number;
+  /** Width of one grid step, which may be fractional. */
+  pixelsPerStep: number;
   pixelsPerSecond: number;
   snapMethod?: "floor" | "round";
 }
 
 /**
- * Seconds from the element's left edge to the beat boundary nearest `clientX`.
+ * Seconds from the element's left edge to the grid line nearest `clientX`.
  * The result is negative when `clientX` is left of the element.
  */
-export function snapToBeat({
+export function snapToGrid({
   clientX,
   rectLeft,
-  pixelsPerBeat,
+  pixelsPerStep,
   pixelsPerSecond,
   snapMethod = "round",
-}: SnapToBeatOptions): number {
-  const x = Math[snapMethod]((clientX - rectLeft) / pixelsPerBeat) * pixelsPerBeat;
+}: SnapToGridOptions): number {
+  const x = Math[snapMethod]((clientX - rectLeft) / pixelsPerStep) * pixelsPerStep;
   return x / pixelsPerSecond;
 }
