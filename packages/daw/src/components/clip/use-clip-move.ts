@@ -69,15 +69,18 @@ export function useClipMove(clip: ClipData, { maxEndTime, disabled = false }: Op
       if (!current.moved && Math.abs(dx) < DRAG_THRESHOLD_PX) return;
       current.moved = true;
       didDrag.current = true;
-      const { pixelsPerBeat, pixelsPerSecond } = getPixels(
-        useUIStore.getState().pixelsPerSecond,
-        useProjectStore.getState().bpm
+      const ui = useUIStore.getState();
+      const { pixelsPerStep, pixelsPerSecond } = getPixels(
+        ui.pixelsPerSecond,
+        useProjectStore.getState().bpm,
+        ui.gridDivision,
+        ui.gridTriplet
       );
       const next = moveClip({
         startTime: current.origin,
         duration: clip.duration,
         deltaSeconds: dx / pixelsPerSecond,
-        pixelsPerBeat,
+        pixelsPerStep,
         pixelsPerSecond,
         maxEndTime,
       });

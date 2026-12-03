@@ -42,7 +42,7 @@ web-daw/
 │       │   ├── instruments/ # instrument catalog and bundled samples
 │       │   ├── shortcuts/   # keyboard shortcut definitions, key matching and the useShortcuts hook
 │       │   ├── stores/      # Zustand stores (useProjectStore, useTransportStore, useUIStore), one kebab-case file each
-│       │   ├── util/        # cx, snapToBeat, cssVars
+│       │   ├── util/        # cx, snapToGrid, getGridIntervalBeats, cssVars
 │       │   ├── ui/          # Low level UI building blocks
 │       │   │   └── icons/   # svg/ is the source; components/ and index.ts are generated (scripts/icons, runs in vite dev or `pnpm --filter daw icons`)
 │       │   └── main.tsx
@@ -162,7 +162,7 @@ Depends on `audio-engine` via `"audio-engine": "workspace:*"`.
 
 Stores hold **plain serializable data only** — no `AudioNode`/`AudioBuffer`. `TrackData.instrumentId` is a key into the instrument catalog (`src/instruments/catalog.ts`), which maps it to an `InstrumentDefinition` that the engine turns into a live `Instrument`. Store actions are immutable (new arrays/objects), and components subscribe with selectors, using `useShallow` when a selector returns a new array or object.
 
-`bpm` lives in `useProjectStore` and drives the UI grid (`usePixels`, `snapToBeat`). It isn't synced to the engine's `Transport.bpm` yet, and nothing changes it at runtime.
+`bpm` lives in `useProjectStore` and drives the UI grid (`usePixels`, `snapToGrid`). It isn't synced to the engine's `Transport.bpm` yet, and nothing changes it at runtime.
 
 ### Store/engine sync layer (`src/engine/sync.ts`)
 
@@ -201,7 +201,7 @@ Pressing and holding a `Clip` (`usePressAndHold`) opens `ClipEditor` in a Radix 
 - Imports across folders use the `@/` alias (`@/*` → `src/*`); imports within the same folder stay relative (`./`).
 - Import order is enforced by `@ianvs/prettier-plugin-sort-imports` (configured in the root `.prettierrc.json`): Node built-ins, React, third party, `@/`, then relative. Run `pnpm format`, or save with Prettier as the formatter.
 - `oxlint` enforces type-only imports (`import type`), named React imports (no `import React`) and the React hooks rules, including `exhaustive-deps`.
-- File names: components are PascalCase (`TrackLane.tsx`); every other module is kebab-case (`use-project-store.ts`, `snap-to-beat.ts`, `cx.ts`). Util files are named after what they export.
+- File names: components are PascalCase (`TrackLane.tsx`); every other module is kebab-case (`use-project-store.ts`, `snap-to-grid.ts`, `cx.ts`). Util files are named after what they export.
 - Barrels (`index.ts`) exist for `ui`, `util`, `hooks` and `shortcuts` (the public entry of the shortcuts feature, including `useShortcuts`). Elsewhere, import the file directly. Modules that don't need the engine, such as `shortcuts/use-shortcuts.ts`, are imported by their file path in tests so the barrel doesn't pull the engine singleton in.
 - Tests live in `__tests__/` next to the code. They run under Vitest with jsdom; hooks are tested with `react-dom/client` and `act`, not a testing library.
 

@@ -12,11 +12,11 @@ interface Props {
 
 export function Timeline({ ...props }: Props) {
   const tracks = useProjectStore((s) => s.tracks);
-  const { pixelsPerBeat } = usePixels();
+  const { pixelsPerStep } = usePixels();
   return (
     <div {...props}>
       <TimeRuler />
-      <Grid spacing={pixelsPerBeat}>
+      <Grid spacing={pixelsPerStep}>
         {tracks.map((track) => (
           <GridRow key={track.id} id={track.id}>
             <TrackLane track={track} />

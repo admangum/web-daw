@@ -13,7 +13,7 @@ import * as Sync from "@/engine/sync";
 import { usePixels } from "@/hooks";
 import type { ClipData, SoundData } from "@/stores/types";
 import { Button } from "@/ui";
-import { snapToBeat } from "@/util";
+import { snapToGrid } from "@/util";
 
 interface Props {
   clip: ClipData;
@@ -21,7 +21,7 @@ interface Props {
   style?: CSSProperties;
 }
 export function ClipEditor({ clip, onCloseClick, style }: Props) {
-  const { pixelsPerBeat, pixelsPerSecond } = usePixels();
+  const { pixelsPerStep, pixelsPerSecond } = usePixels();
 
   /** The note to center on, captured once when the editor mounts */
   const [initialNote] = useState(() => {
@@ -45,14 +45,15 @@ export function ClipEditor({ clip, onCloseClick, style }: Props) {
     const midiNote = parseInt(rowId || "0", 10) as MidiNote;
     const startTime =
       clip.startTime +
-      snapToBeat({
+      snapToGrid({
         clientX: e.clientX,
         rectLeft: e.currentTarget.getBoundingClientRect().left,
-        pixelsPerBeat,
+        pixelsPerStep,
         pixelsPerSecond,
         snapMethod: "floor",
       });
-    Sync.addSoundAt(clip.id, midiNote, startTime);
+    // A new note is one grid step long.
+    Sync.addSoundAt(clip.id, midiNote, startTime, pixelsPerStep / pixelsPerSecond);
   };
 
   const onSoundClick = (e: MouseEvent<HTMLDivElement>, sound: SoundData) => {
@@ -94,7 +95,7 @@ export function ClipEditor({ clip, onCloseClick, style }: Props) {
 
         {/* <!-- Bottom Right (1,1): Massive contents, free scrolling on both axes --> */}
         <div className="z-10">
-          <Grid className="relative h-full w-full" spacing={pixelsPerBeat}>
+          <Grid className="relative h-full w-full" spacing={pixelsPerStep}>
             {NOTES_TOP_DOWN.map((midiNote) => (
               <GridRow
                 id={String(midiNote)}
@@ -112,7 +113,7 @@ export function ClipEditor({ clip, onCloseClick, style }: Props) {
                         y: 0,
                       }}
                       size={{
-                        width: pixelsPerBeat,
+                        width: sound.duration * pixelsPerSecond,
                       }}
                       onClick={onSoundClick}
                     />

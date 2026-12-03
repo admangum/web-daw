@@ -22,7 +22,11 @@ export function ClipContent({ clip, children, ...props }: Props) {
         <div
           key={r.id}
           className="pointer-events-none absolute rounded-[1px] bg-slate-200/80"
-          style={{ width: r.width, height: SOUND_RECT_HEIGHT, translate: `${r.x}px ${r.y}px` }}
+          style={{
+            width: r.width,
+            height: SOUND_RECT_HEIGHT,
+            translate: `${r.x}px ${r.y}px`,
+          }}
         />
       ))}
       {children}
