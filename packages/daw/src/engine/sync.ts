@@ -23,7 +23,7 @@ import { engine } from "./engine";
 
 export const MIN_BPM = 20;
 export const MAX_BPM = 300;
-const DEFAULT_CLIP_BEATS = 10;
+const DEFAULT_CLIP_BEATS = 4;
 
 function pushClipsToEngine(): void {
   const clips = useProjectStore.getState().clips;
