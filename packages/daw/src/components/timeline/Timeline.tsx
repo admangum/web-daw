@@ -18,7 +18,7 @@ export function Timeline({ ...props }: Props) {
       <TimeRuler />
       <Grid spacing={pixelsPerStep}>
         {tracks.map((track) => (
-          <GridRow key={track.id} id={track.id}>
+          <GridRow key={track.id} id={track.id} enabled={true}>
             <TrackLane track={track} />
           </GridRow>
         ))}

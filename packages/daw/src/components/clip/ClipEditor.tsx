@@ -72,7 +72,7 @@ export function ClipEditor({ clip, instrumentId, onCloseClick, style }: Props) {
 
   const instrumentDef = getInstrumentDef(instrumentId);
   const supportedNotes =
-    instrumentDef.kind === "sampler"
+    instrumentDef?.kind === "sampler"
       ? Object.keys(instrumentDef.options.sampleURLMap).map((note) => noteToMidiNote(note as Note))
       : NOTES_TOP_DOWN;
   return (

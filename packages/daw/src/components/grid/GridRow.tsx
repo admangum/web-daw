@@ -16,12 +16,16 @@ export function GridRow({ id, enabled, className, style, onGridRowClick, childre
       onGridRowClick(e, id);
     }
   };
+  const background = enabled
+    ? "transparent"
+    : "bg-[repeating-linear-gradient(135deg,--alpha(var(--color-slate-200)/12%)_0,--alpha(var(--color-slate-200)/12%)_1px,transparent_0,transparent_50%)] bg-size-[10px_10px] bg-top-left";
   return (
     <div
       onClick={onClick}
       style={style}
       className={cx(
         "relative box-border flex w-full items-center border-b border-slate-700",
+        background,
         className
       )}
     >

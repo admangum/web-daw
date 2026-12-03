@@ -6,7 +6,6 @@ import * as Sync from "@/engine/sync";
 import { usePixels } from "@/hooks";
 import type { ClipData, TrackData } from "@/stores/types";
 import { useProjectStore } from "@/stores/use-project-store";
-import { useUIStore } from "@/stores/use-ui-store";
 import { snapToGrid } from "@/util";
 
 interface Props {
@@ -14,7 +13,6 @@ interface Props {
 }
 
 export function TrackLane({ track, ...props }: Props) {
-  const isSelected = useUIStore((s) => s.selectedTrackId === track.id);
   const { pixelsPerStep, pixelsPerBeat } = usePixels();
   const clips = useProjectStore(useShallow((s) => s.clips.filter((c) => c.trackId === track.id)));
 
@@ -40,9 +38,7 @@ export function TrackLane({ track, ...props }: Props) {
     }
   };
 
-  const bg = isSelected
-    ? "bg-[repeating-linear-gradient(135deg,--alpha(var(--color-slate-200)/12%)_0,--alpha(var(--color-slate-200)/12%)_1px,transparent_0,transparent_50%)] bg-size-[10px_10px] bg-top-left"
-    : "bg-transparent";
+  const bg = "bg-transparent";
 
   return (
     <div
