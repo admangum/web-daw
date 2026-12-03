@@ -106,7 +106,7 @@ export function Clip({ clip, instrumentId, onClick, pos, size, maxEndTime, ...pr
     <Dialog.Root {...props} open={isEditing} modal={false}>
       <Dialog.Trigger asChild>
         <ClipContent
-          title="Click to remove"
+          title="Click to remove. Long click to edit."
           onClick={(event) => {
             if (consumeDragClick(event)) return;
             onClick(clip, useUIStore.getState().editingClipId !== null);

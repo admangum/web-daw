@@ -79,13 +79,11 @@ describe("useClipEditor", () => {
   });
 
   describe("open", () => {
-    it("selects the clip's track, marks the clip as editing and seeks to its start", () => {
-      useUIStore.setState({ selectedTrackId: "t1" });
-      render(makeClip({ id: "c1", trackId: "t2", startTime: 4 }));
+    it("marks the clip as editing and seeks to its start", () => {
+      render(makeClip({ id: "c1", trackId: "t1", startTime: 4 }));
 
       act(() => result.open());
 
-      expect(useUIStore.getState().selectedTrackId).toBe("t2");
       expect(useUIStore.getState().editingClipId).toBe("c1");
       expect(Sync.seek).toHaveBeenCalledWith(4);
       expect(result.isEditing).toBe(true);

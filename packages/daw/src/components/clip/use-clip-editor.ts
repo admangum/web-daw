@@ -16,7 +16,7 @@ export function useClipEditor(clip: ClipData) {
   const open = () => {
     const ui = useUIStore.getState();
     if (ui.selectedTrackId !== clip.trackId) {
-      ui.setSelectedTrackId(clip.trackId);
+      // ui.setSelectedTrackId(clip.trackId);
     }
     ui.setEditingClipId(clip.id);
     transportTimeAtOpen.current = getTransportPosition();

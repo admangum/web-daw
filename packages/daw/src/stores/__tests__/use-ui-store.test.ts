@@ -8,7 +8,7 @@ describe("useUIStore grid interval", () => {
 
   it("defaults to a one-beat, non-triplet grid", () => {
     const { gridDivision, gridTriplet } = useUIStore.getInitialState();
-    expect(gridDivision).toBe(1);
+    expect(gridDivision).toBe(1 / 2);
     expect(gridTriplet).toBe(false);
   });
 

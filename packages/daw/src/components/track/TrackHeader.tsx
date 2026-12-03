@@ -9,7 +9,7 @@ interface Props {
 }
 
 export function TrackHeader({ track, ...props }: Props) {
-  const { isSelected, setSelectedTrackId, setEditingTrackId } = useUIStore(
+  const { isSelected } = useUIStore(
     useShallow((s) => ({
       isSelected: s.selectedTrackId === track.id,
       setSelectedTrackId: s.setSelectedTrackId,
@@ -18,11 +18,11 @@ export function TrackHeader({ track, ...props }: Props) {
   );
 
   const onClick = () => {
-    setSelectedTrackId(isSelected ? null : track.id);
+    // setSelectedTrackId(isSelected ? null : track.id);
   };
 
   const onDoubleClick = () => {
-    setEditingTrackId(track.id);
+    // setEditingTrackId(track.id);
   };
 
   const bg = isSelected ? "bg-slate-900" : "bg-transparent";

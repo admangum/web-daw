@@ -23,7 +23,7 @@ export const useUIStore = create<UIState>((set) => ({
   editingTrackId: null,
   editingClipId: null,
   pixelsPerBeat: 100,
-  gridDivision: 1,
+  gridDivision: 1 / 2,
   gridTriplet: false,
   setSelectedTrackId: (selectedTrackId) => set({ selectedTrackId }),
   setEditingTrackId: (editingTrackId) => set({ editingTrackId }),
