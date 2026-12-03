@@ -21,13 +21,15 @@ export function ClipContent({ clip, children, ...props }: Props) {
       {rects.map((r) => (
         <div
           key={r.id}
-          className="pointer-events-none absolute rounded-[1px] bg-slate-200/80"
+          className="pointer-events-none absolute px-0.5"
           style={{
             width: r.width,
             height: SOUND_RECT_HEIGHT,
             translate: `${r.x}px ${r.y}px`,
           }}
-        />
+        >
+          <div className="pointer-events-none h-full w-full rounded-[1px] bg-slate-200/80" />
+        </div>
       ))}
       {children}
     </div>
