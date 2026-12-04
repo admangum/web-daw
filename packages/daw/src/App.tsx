@@ -33,7 +33,7 @@ function App() {
 
       {/* <TrackSettings /> */}
       <Dialog.Root>
-        <Dialog.Trigger asChild className="absolute right-5 bottom-5">
+        <Dialog.Trigger asChild className="absolute right-4 bottom-4">
           <ButtonHelp />
         </Dialog.Trigger>
         <Dialog.Content>
