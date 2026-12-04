@@ -6,6 +6,7 @@ import { ButtonAddTrack } from "@/ui/Button/ButtonAddTrack";
 import { ButtonPause } from "@/ui/Button/ButtonPause";
 import { ButtonPlay } from "@/ui/Button/ButtonPlay";
 import { ButtonStop } from "@/ui/Button/ButtonStop";
+import { GridStepToggle } from "./GridStepToggle";
 
 function BpmInput() {
   const bpm = useProjectStore((s) => s.bpm);
@@ -72,13 +73,18 @@ export function TransportBar() {
         )}
         <ButtonStop title="Stop" onClick={() => stop()} />
       </div>
-      <div className="flex flex-1/3 justify-end">
-        <ButtonAddTrack
-          title="Add track"
-          onClick={() => {
-            addTrack();
-          }}
-        />
+      <div className="flex flex-1/3">
+        <div className="flex flex-none justify-start">
+          <GridStepToggle />
+        </div>
+        <div className="flex flex-1/2 justify-end">
+          <ButtonAddTrack
+            title="Add track"
+            onClick={() => {
+              addTrack();
+            }}
+          />
+        </div>
       </div>
     </div>
   );

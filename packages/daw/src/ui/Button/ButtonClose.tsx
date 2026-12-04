@@ -1,11 +1,11 @@
 import { Regular } from "@/ui/icons";
 import { cx } from "@/util";
-import { ButtonBase, type IconButtonProps } from "./ButtonBase";
+import { ButtonIcon, type IconButtonProps } from "./ButtonIcon";
 
 export function ButtonClose({ className, ...props }: IconButtonProps) {
   return (
-    <ButtonBase className={cx("size-8 rounded-full", className)} {...props}>
-      <Regular.X className="size-icon translate-y-[0px]" />
-    </ButtonBase>
+    <ButtonIcon className={cx("size-8 rounded-full", className)} {...props}>
+      <Regular.X className="size-icon" />
+    </ButtonIcon>
   );
 }
