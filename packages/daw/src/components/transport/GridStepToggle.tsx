@@ -28,7 +28,7 @@ export function GridStepToggle() {
     }))
   );
   return (
-    <ToggleGroup.Root type="single">
+    <ToggleGroup.Root type="single" value={`${gridDivision}`}>
       {GRID_DIVISIONS.map((division, dIdx) => {
         const borderRadius =
           dIdx < 1

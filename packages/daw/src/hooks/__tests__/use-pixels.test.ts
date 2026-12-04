@@ -11,8 +11,8 @@ describe("getPixels", () => {
     });
   });
 
-  it.each(GRID_DIVISIONS)("scales the step by the division %d", (division) => {
-    expect(getPixels(40, division.value).pixelsPerStep).toBeCloseTo(40 * division.value);
+  it.each(GRID_DIVISIONS)("scales the step by the division $label", ({ value }) => {
+    expect(getPixels(40, value).pixelsPerStep).toBeCloseTo(40 * value);
   });
 
   it("scales the step by two thirds for triplets", () => {
