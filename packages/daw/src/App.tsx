@@ -33,15 +33,14 @@ function App() {
 
       {/* <TrackSettings /> */}
       <Dialog.Root>
-        <Dialog.Trigger asChild className="absolute right-4 bottom-4">
+        <Dialog.Trigger asChild className="absolute right-5 bottom-5">
           <ButtonHelp />
         </Dialog.Trigger>
         <Dialog.Content>
           <div className="w-100 border border-slate-700 p-4 text-xs text-slate-400">
             <h2 className="text-lg">Instructions</h2>
             <ol className="list-inside list-decimal">
-              <li>Add a track from the transport bar.</li>
-              <li>Add a clip by clicking in a track.</li>
+              <li>Add a clip by clicking in a track lane.</li>
               <li>Edit the clip by long clicking it.</li>
               <li>Preview sounds by clicking keyboard keys.</li>
               <li>Program notes into the clip by clicking on grid lanes.</li>
