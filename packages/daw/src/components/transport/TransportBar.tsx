@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { addTrack, MAX_BPM, MIN_BPM, pause, play, setBpm, stop } from "@/engine/sync";
 import { useProjectStore } from "@/stores/use-project-store";
 import { useTransportStore } from "@/stores/use-transport-store";
@@ -7,6 +7,11 @@ function BpmInput() {
   const bpm = useProjectStore((s) => s.bpm);
   // While editing, hold the raw text so partial entries like "1" aren't clamped mid-typing.
   const [draft, setDraft] = useState<string | null>(null);
+
+  // Create an initial track if none exists
+  useEffect(() => {
+    if (useProjectStore.getState().tracks.length === 0) addTrack();
+  }, []);
 
   const commit = () => {
     const value = Number(draft);
