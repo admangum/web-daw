@@ -4,11 +4,8 @@ import { ButtonBase, type IconButtonProps } from "./ButtonBase";
 
 export function ButtonPlay({ className, ...props }: IconButtonProps) {
   return (
-    <ButtonBase
-      className={cx("group flex items-center justify-center rounded-full", className)}
-      {...props}
-    >
-      <Fill.Play className="size-icon" />
+    <ButtonBase className={cx("size-12 rounded-full", className)} {...props}>
+      <Fill.Play className="size-6" />
     </ButtonBase>
   );
 }

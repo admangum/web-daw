@@ -2,6 +2,10 @@ import { useEffect, useState } from "react";
 import { addTrack, MAX_BPM, MIN_BPM, pause, play, setBpm, stop } from "@/engine/sync";
 import { useProjectStore } from "@/stores/use-project-store";
 import { useTransportStore } from "@/stores/use-transport-store";
+import { ButtonAddTrack } from "@/ui/Button/ButtonAddTrack";
+import { ButtonPause } from "@/ui/Button/ButtonPause";
+import { ButtonPlay } from "@/ui/Button/ButtonPlay";
+import { ButtonStop } from "@/ui/Button/ButtonStop";
 
 function BpmInput() {
   const bpm = useProjectStore((s) => s.bpm);
@@ -44,40 +48,37 @@ export function TransportBar() {
   const isPlaying = useTransportStore((s) => s.isPlaying);
   return (
     <div className="flex h-22 shrink-0 items-center border-b border-slate-800 px-4">
-      <div className="flex flex-col">
+      <div className="flex flex-1/3 flex-col">
         <h1 className="flex-1/3 text-2xl font-light text-slate-300">Untitled</h1>
         <BpmInput />
       </div>
-      <div className="flex flex-1/3 justify-center"></div>
+      <div className="flex flex-1/3 justify-center gap-2">
+        {isPlaying ? (
+          <ButtonPause
+            title="Pause"
+            style={isPlaying ? { backgroundColor: "var(--color-emerald-600)" } : {}}
+            onClick={() => {
+              return pause();
+            }}
+          />
+        ) : (
+          <ButtonPlay
+            title="Play"
+            style={{ backgroundColor: "var(--color-emerald-600)" }}
+            onClick={() => {
+              return play();
+            }}
+          />
+        )}
+        <ButtonStop title="Stop" onClick={() => stop()} />
+      </div>
       <div className="flex flex-1/3 justify-end">
-        <button
-          type="button"
-          onClick={() => {
-            return isPlaying ? pause() : play();
-          }}
-          className="rounded bg-emerald-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-emerald-500"
-        >
-          {isPlaying ? "Pause" : "Play"}
-        </button>
-        <button
-          type="button"
-          onClick={() => stop()}
-          className="rounded bg-slate-800 px-4 py-1.5 text-sm font-medium text-slate-200 hover:bg-slate-700"
-        >
-          Stop
-        </button>
-
-        <div className="mx-1 h-6 w-px bg-slate-800" />
-
-        <button
-          type="button"
+        <ButtonAddTrack
+          title="Add track"
           onClick={() => {
             addTrack();
           }}
-          className="rounded bg-slate-800 px-3 py-1.5 text-sm text-slate-200 hover:bg-slate-700"
-        >
-          + Add Track
-        </button>
+        />
       </div>
     </div>
   );
