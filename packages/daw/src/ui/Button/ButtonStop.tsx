@@ -1,11 +1,11 @@
 import { Fill } from "@/ui/icons";
 import { cx } from "@/util";
-import { ButtonBase, type IconButtonProps } from "./ButtonBase";
+import { ButtonIcon, type IconButtonProps } from "./ButtonIcon";
 
 export function ButtonStop({ className, ...props }: IconButtonProps) {
   return (
-    <ButtonBase className={cx("size-12 rounded-full", className)} {...props}>
+    <ButtonIcon className={cx("size-12 rounded-full", className)} {...props}>
       <Fill.Stop className="size-6" />
-    </ButtonBase>
+    </ButtonIcon>
   );
 }
