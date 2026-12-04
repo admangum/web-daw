@@ -4,7 +4,7 @@ import { getGridIntervalBeats, GRID_DIVISIONS } from "@/util/grid-interval";
 const gridDivisionValues = GRID_DIVISIONS.map((d) => d.value);
 
 describe("getGridIntervalBeats", () => {
-  it("supports 1/32 through 4 beats", () => {
+  it("supports 1/8 through 2 beats", () => {
     expect([...gridDivisionValues]).toEqual([1 / 8, 1 / 4, 1 / 2, 1, 2]);
   });
 
