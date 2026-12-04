@@ -13,6 +13,7 @@ export function TrackInstrumentSelector({ track }: Props) {
   };
   return (
     <Select
+      disabled={instrumentOptions.length === 1}
       placeholder="Select an instrument..."
       items={instrumentOptions}
       value={track.instrumentId}

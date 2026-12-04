@@ -3,33 +3,33 @@ import { kitA } from "./drum-machine/kit-a";
 
 const INSTRUMENTS: [string, InstrumentDefinition][] = [
   [
-    "drum-kit-alpha",
+    "drum-kit-a",
     {
-      name: "Drum Kit Alpha",
+      name: "Drum Kit",
       kind: "sampler",
       options: {
         sampleURLMap: kitA,
       },
     },
   ],
-  [
-    "drum-kit-beta",
-    {
-      name: "Drum Kit Beta",
-      kind: "sampler",
-      options: {
-        sampleURLMap: {},
-      },
-    },
-  ],
-  [
-    "synth-gamma",
-    {
-      name: "Synth Gamma",
-      kind: "synth",
-      options: {},
-    },
-  ],
+  // [
+  //   "drum-kit-beta",
+  //   {
+  //     name: "Drum Kit Beta",
+  //     kind: "sampler",
+  //     options: {
+  //       sampleURLMap: {},
+  //     },
+  //   },
+  // ],
+  // [
+  //   "synth-gamma",
+  //   {
+  //     name: "Synth Gamma",
+  //     kind: "synth",
+  //     options: {},
+  //   },
+  // ],
 ];
 
 export type InstrumentID = (typeof INSTRUMENTS)[number][0];
