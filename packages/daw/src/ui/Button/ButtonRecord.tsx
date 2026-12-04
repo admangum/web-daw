@@ -1,14 +1,14 @@
 import { Fill } from "@/ui/icons";
 import { cx } from "@/util";
-import { ButtonBase, type IconButtonProps } from "./ButtonBase";
+import { ButtonIcon, type IconButtonProps } from "./ButtonIcon";
 
 export function ButtonRecord({ className, ...props }: IconButtonProps) {
   return (
-    <ButtonBase
+    <ButtonIcon
       className={cx("group flex items-center justify-center rounded-full", className)}
       {...props}
     >
       <Fill.Record className="size-icon" />
-    </ButtonBase>
+    </ButtonIcon>
   );
 }
