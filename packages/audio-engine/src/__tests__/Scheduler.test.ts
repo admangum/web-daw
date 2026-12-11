@@ -127,3 +127,96 @@ describe("Scheduler", () => {
     expect(ctx.bufferSources).toHaveLength(0);
   });
 });
+
+describe("Scheduler looping", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  /** Runs the scheduler at 60 bpm (a beat is a second), advancing the audio clock with each tick. */
+  function run(ctx: FakeAudioContext, seconds: number) {
+    const end = ctx.currentTime + seconds;
+    while (ctx.currentTime < end - 1e-9) {
+      ctx.currentTime += TICK_MS / 1000;
+      vi.advanceTimersByTime(TICK_MS);
+    }
+  }
+
+  const startTimes = (ctx: FakeAudioContext) => ctx.bufferSources.map((s) => s.startedAt);
+
+  function expectTimes(actual: number[], expected: number[]) {
+    expect(actual).toHaveLength(expected.length);
+    expected.forEach((time, i) => expect(actual[i]).toBeCloseTo(time));
+  }
+
+  it("schedules a sound once per pass of the transport loop, at the right times", () => {
+    const { ctx, transport, scheduler } = setup(60);
+    transport.setLoop({ start: 4, end: 6 });
+    transport.seek(4);
+    transport.play();
+    scheduler.start();
+    run(ctx, 5.5);
+    scheduler.stop();
+
+    // The sound at beat 4 sits on the loop start.
+    expectTimes(startTimes(ctx), [0, 2, 4]);
+  });
+
+  it("handles a loop shorter than the lookahead window", () => {
+    const { ctx, transport, scheduler } = setup(60);
+    transport.setLoop({ start: 4, end: 4.0625 });
+    transport.seek(4);
+    transport.play();
+    scheduler.start();
+    run(ctx, 0.1);
+    scheduler.stop();
+
+    expectTimes(startTimes(ctx), [0, 0.0625, 0.125, 0.1875]);
+    expect(ctx.bufferSources[0]!.startedDuration).toBeCloseTo(0.0625);
+  });
+
+  it("schedules a repeating clip", () => {
+    const { ctx, transport, scheduler } = setup(60);
+    scheduler.setClips([
+      new Clip({
+        id: "c1",
+        trackId: "t1",
+        startTime: 0,
+        duration: 3,
+        loop: { start: 0, end: 1 },
+        sounds: [
+          new Sound({
+            id: "s1",
+            clipId: "c1",
+            startTime: 0,
+            duration: 1,
+            midiNote: 60 as MidiNote,
+          }),
+        ],
+      }),
+    ]);
+    transport.play();
+    scheduler.start();
+    run(ctx, 4);
+    scheduler.stop();
+
+    expectTimes(startTimes(ctx), [0, 1, 2]);
+  });
+
+  it("schedules a sound again after seeking back to it", () => {
+    const { ctx, transport, scheduler } = setup(60);
+    transport.seek(4);
+    transport.play();
+    scheduler.start();
+    run(ctx, 1);
+    transport.seek(4);
+    run(ctx, 1);
+    scheduler.stop();
+
+    expectTimes(startTimes(ctx), [0, 1]);
+  });
+});

@@ -21,6 +21,7 @@ const clip: ClipData = {
   duration: 5,
   offset: 0,
   sounds: [],
+  loop: { enabled: false, start: 4, end: 9 },
 };
 
 let container: HTMLDivElement;

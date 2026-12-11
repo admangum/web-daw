@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Clip } from "../timeline/Clip";
+import { Sound } from "../timeline/Sound";
+import type { MidiNote } from "../types/note";
 
 function makeClip(startTime: number, duration: number, id = "c") {
   return new Clip({
@@ -42,5 +44,77 @@ describe("Clip", () => {
     const a = makeClip(0, 2, "a");
     const b = makeClip(10, 2, "b");
     expect(a.overlaps(b)).toBe(false);
+  });
+});
+
+describe("Clip.getOccurrences", () => {
+  const sound = (startTime: number, duration = 0.5) =>
+    new Sound({
+      id: `s${startTime}`,
+      clipId: "c1",
+      startTime,
+      duration,
+      midiNote: 60 as MidiNote,
+    });
+
+  const heard = (clip: Clip, from = 0, to = 100) =>
+    clip
+      .getOccurrences(from, to)
+      .map((o) => [o.startTime, o.duration])
+      .sort((a, b) => a[0]! - b[0]!);
+
+  const makeClip = (sounds: Sound[], loop: { start: number; end: number } | null = null) =>
+    new Clip({ id: "c1", trackId: "t1", startTime: 4, duration: 8, sounds, loop });
+
+  it("plays each sound once without a loop", () => {
+    expect(heard(makeClip([sound(5), sound(11), sound(12)]))).toEqual([
+      [5, 0.5],
+      [11, 0.5],
+    ]);
+  });
+
+  it("repeats the loop region until the clip ends", () => {
+    expect(heard(makeClip([sound(5)], { start: 4, end: 7 }))).toEqual([
+      [5, 0.5],
+      [8, 0.5],
+      [11, 0.5],
+    ]);
+  });
+
+  it("plays sounds before the region once and skips those after it", () => {
+    const clip = makeClip([sound(4), sound(6), sound(9)], { start: 6, end: 8 });
+
+    expect(heard(clip)).toEqual([
+      [4, 0.5],
+      [6, 0.5],
+      [8, 0.5],
+      [10, 0.5],
+    ]);
+  });
+
+  it("cuts a sound off at the loop end", () => {
+    expect(heard(makeClip([sound(5, 4)], { start: 4, end: 8 }))).toEqual([
+      [5, 3],
+      [9, 3],
+    ]);
+  });
+
+  it("only returns occurrences starting in the requested range", () => {
+    const clip = makeClip([sound(4)], { start: 4, end: 6 });
+
+    expect(heard(clip, 6, 10)).toEqual([
+      [6, 0.5],
+      [8, 0.5],
+    ]);
+  });
+
+  it("keeps repeating after the clip's start is trimmed past the region", () => {
+    // The region is beats 0-2 but the clip starts at 4.
+    expect(heard(makeClip([sound(1)], { start: 0, end: 2 }))).toEqual([
+      [5, 0.5],
+      [7, 0.5],
+      [9, 0.5],
+      [11, 0.5],
+    ]);
   });
 });

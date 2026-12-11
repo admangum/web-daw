@@ -10,6 +10,7 @@ import { useUIStore } from "@/stores/use-ui-store";
 vi.mock("@/engine/sync", () => ({
   getTransportPosition: vi.fn(() => 0),
   seek: vi.fn(),
+  setEditingClip: vi.fn((id: string | null) => useUIStore.setState({ editingClipId: id })),
 }));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -23,6 +24,7 @@ const makeClip = (overrides: Partial<ClipData> = {}): ClipData => ({
   duration: 5,
   offset: 0,
   sounds: [],
+  loop: { enabled: false, start: 4, end: 9 },
   ...overrides,
 });
 

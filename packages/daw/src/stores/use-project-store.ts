@@ -1,12 +1,15 @@
 import { create } from "zustand";
-import type { ClipData, SoundData, TrackData } from "./types";
+import type { ClipData, LoopSettings, SoundData, TrackData } from "./types";
 
 interface ProjectState {
   name: string;
   bpm: number;
   tracks: TrackData[];
   clips: ClipData[];
+  /** The song's loop. Each clip has its own in `ClipData.loop`. */
+  loop: LoopSettings;
   setBpm: (bpm: number) => void;
+  setLoop: (loop: LoopSettings) => void;
   addTrack: (track: TrackData) => void;
   removeTrack: (id: string) => void;
   updateTrack: (id: string, patch: Partial<TrackData>) => void;
@@ -27,7 +30,9 @@ export const useProjectStore = create<ProjectState>((set) => ({
   bpm: 120,
   tracks: [],
   clips: [],
+  loop: { enabled: false, start: 0, end: 16 },
   setBpm: (bpm) => set({ bpm }),
+  setLoop: (loop) => set({ loop }),
 
   addTrack: (track) => set((s) => ({ tracks: [...s.tracks, track] })),
 
