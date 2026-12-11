@@ -1,4 +1,4 @@
-import type { Transport } from "../transport/Transport";
+import type { Transport, TransportSpan } from "../transport/Transport";
 import type { Track } from "../track/Track";
 import type { Clip } from "./Clip";
 import { BufferSource } from "../track/sources/BufferSource";
@@ -21,7 +21,7 @@ export class Scheduler {
 
   private timer: ReturnType<typeof setInterval> | null = null;
   private scheduledUpTo = 0;
-  private lastPosition = 0;
+  private revision = 0;
 
   constructor(context: BaseAudioContext, transport: Transport) {
     this.context = context;
@@ -38,8 +38,8 @@ export class Scheduler {
 
   start(): void {
     if (this.timer !== null) return;
-    this.scheduledUpTo = this.transport.getPosition();
-    this.lastPosition = this.scheduledUpTo;
+    this.scheduledUpTo = this.transport.getElapsed();
+    this.revision = this.transport.revision;
     this.timer = setInterval(() => this.tick(), TICK_INTERVAL_MS);
   }
 
@@ -53,30 +53,31 @@ export class Scheduler {
   private tick(): void {
     if (!this.transport.isPlaying) return;
 
-    const position = this.transport.getPosition();
-
-    // A seek or loop wrap moves position backward relative to the last tick —
-    // reset the schedule watermark so clips before the new position aren't skipped.
-    if (position < this.lastPosition) {
-      this.scheduledUpTo = position;
+    // A play or seek restarts the elapsed clock, so the watermark starts over with it.
+    if (this.transport.revision !== this.revision) {
+      this.revision = this.transport.revision;
+      this.scheduledUpTo = 0;
     }
-    this.lastPosition = position;
 
     // The lookahead is a wall-clock window; the schedule itself is in beats.
-    const windowEnd = position + (LOOKAHEAD_SECONDS * this.transport.bpm) / 60;
+    const windowEnd = this.transport.getElapsed() + (LOOKAHEAD_SECONDS * this.transport.bpm) / 60;
 
+    for (const span of this.transport.getSpans(this.scheduledUpTo, windowEnd)) {
+      this.scheduleSpan(span);
+    }
+
+    // Never moves back, even if a slower tempo shrinks the window.
+    this.scheduledUpTo = Math.max(this.scheduledUpTo, windowEnd);
+  }
+
+  private scheduleSpan(span: TransportSpan): void {
     for (const clip of this.clips) {
-      if (clip.startTime + clip.duration < this.scheduledUpTo || clip.startTime >= windowEnd)
-        continue;
-
       const track = this.tracks.get(clip.trackId);
       if (!track || !track.instrument) continue;
 
-      for (const sound of clip.sounds) {
-        if (sound.startTime < this.scheduledUpTo || sound.startTime >= windowEnd) continue;
-        // Sounds outside the clip's window (e.g. after it was resized) are kept
-        // in the data but are not played.
-        if (!clip.contains(sound.startTime)) continue;
+      // Sounds outside the clip's window (e.g. after it was resized) are kept
+      // in the data but are not played.
+      for (const { sound, startTime, duration } of clip.getOccurrences(span.start, span.end)) {
         const note = midiNoteToNote(sound.midiNote);
         const audioBuffer = track.instrument.getAudioBuffer(note);
         if (!audioBuffer) {
@@ -84,13 +85,11 @@ export class Scheduler {
         }
         const source = new BufferSource(this.context, audioBuffer);
         source.play(track.input, {
-          when: this.transport.toContextTime(sound.startTime),
+          when: span.contextTime + this.transport.beatsToSeconds(startTime - span.start),
           offset: sound.offset,
-          duration: this.transport.beatsToSeconds(sound.duration),
+          duration: this.transport.beatsToSeconds(Math.min(duration, span.limit - startTime)),
         });
       }
     }
-
-    this.scheduledUpTo = windowEnd;
   }
 }

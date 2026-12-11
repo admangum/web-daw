@@ -10,6 +10,9 @@ import {
   resizeClip,
   seek,
   setBpm,
+  setClipLoop,
+  setEditingClip,
+  setSongLoop,
   setTrackInstrument,
   stop,
 } from "@/engine/sync";
@@ -23,7 +26,7 @@ vi.mock("@/engine/engine", () => ({
     stop: vi.fn(),
     getTrack: vi.fn(),
     setClips: vi.fn(),
-    transport: { seek: vi.fn(), getPosition: vi.fn(() => 0), setBpm: vi.fn() },
+    transport: { seek: vi.fn(), getPosition: vi.fn(() => 0), setBpm: vi.fn(), setLoop: vi.fn() },
   },
 }));
 
@@ -46,6 +49,7 @@ const makeClip = (overrides: Partial<ClipData> = {}): ClipData => ({
   duration: 5,
   offset: 0,
   sounds: [],
+  loop: { enabled: false, start: 4, end: 9 },
   ...overrides,
 });
 
@@ -61,7 +65,11 @@ const makeSound = (overrides: Partial<SoundData> = {}): SoundData => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
-  useProjectStore.setState({ tracks: [], clips: [] });
+  useProjectStore.setState({
+    tracks: [],
+    clips: [],
+    loop: { enabled: false, start: 0, end: 16 },
+  });
   useUIStore.setState({ editingClipId: null });
   useTransportStore.setState({ isPlaying: true, playbackPosition: 99 });
 });
@@ -324,5 +332,81 @@ describe("setBpm", () => {
 
     expect(useProjectStore.getState().bpm).toBe(120);
     expect(engine.transport.setBpm).not.toHaveBeenCalled();
+  });
+});
+
+describe("looping", () => {
+  const lastRegion = () => vi.mocked(engine.transport.setLoop).mock.lastCall?.[0];
+  const lastEngineClip = () => vi.mocked(engine.setClips).mock.lastCall![0][0];
+
+  it("sets the song loop in the store and on the transport", () => {
+    setSongLoop({ enabled: true, start: 2, end: 6 });
+
+    expect(useProjectStore.getState().loop).toEqual({ enabled: true, start: 2, end: 6 });
+    expect(lastRegion()).toEqual({ start: 2, end: 6 });
+  });
+
+  it("keeps the region when the loop is turned off", () => {
+    setSongLoop({ enabled: true, start: 2, end: 6 });
+    setSongLoop({ enabled: false });
+
+    expect(useProjectStore.getState().loop).toEqual({ enabled: false, start: 2, end: 6 });
+    expect(lastRegion()).toBeNull();
+  });
+
+  it("tracks each clip's loop separately and passes it to the engine only while on", () => {
+    const other = makeClip({ id: "c2" });
+    useProjectStore.setState({ clips: [makeClip(), other] });
+
+    setClipLoop("c1", { enabled: true, end: 6 });
+
+    expect(useProjectStore.getState().clips[0].loop).toEqual({ enabled: true, start: 4, end: 6 });
+    expect(useProjectStore.getState().clips[1]).toBe(other);
+    expect(lastEngineClip().loop).toEqual({ start: 4, end: 6 });
+    expect(lastRegion()).toBeNull();
+
+    setClipLoop("c1", { enabled: false });
+    expect(lastEngineClip().loop).toBeNull();
+  });
+
+  it("ignores an unknown clip", () => {
+    setClipLoop("missing", { enabled: true });
+
+    expect(engine.setClips).not.toHaveBeenCalled();
+  });
+
+  it("follows the edited clip's loop, then the song's once the editor closes", () => {
+    useProjectStore.setState({
+      clips: [makeClip({ loop: { enabled: true, start: 4, end: 6 } })],
+    });
+    setSongLoop({ enabled: true, start: 0, end: 8 });
+
+    setEditingClip("c1");
+    expect(useUIStore.getState().editingClipId).toBe("c1");
+    expect(lastRegion()).toEqual({ start: 4, end: 6 });
+
+    setEditingClip(null);
+    expect(lastRegion()).toEqual({ start: 0, end: 8 });
+  });
+
+  it("falls back to the song loop when the edited clip's loop is off", () => {
+    useProjectStore.setState({ clips: [makeClip()] });
+    setSongLoop({ enabled: true, start: 0, end: 8 });
+
+    setEditingClip("c1");
+
+    expect(lastRegion()).toEqual({ start: 0, end: 8 });
+  });
+
+  it("moves a clip's loop region with the clip", () => {
+    useProjectStore.setState({
+      clips: [makeClip({ loop: { enabled: true, start: 5, end: 7 } })],
+    });
+    useUIStore.setState({ editingClipId: "c1" });
+
+    moveClip("c1", 10);
+
+    expect(useProjectStore.getState().clips[0].loop).toEqual({ enabled: true, start: 11, end: 13 });
+    expect(lastRegion()).toEqual({ start: 11, end: 13 });
   });
 });

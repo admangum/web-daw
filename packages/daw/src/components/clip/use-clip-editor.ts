@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { getTransportPosition, seek } from "@/engine/sync";
+import { getTransportPosition, seek, setEditingClip } from "@/engine/sync";
 import type { ClipData } from "@/stores/types";
 import { useTransportStore } from "@/stores/use-transport-store";
 import { useUIStore } from "@/stores/use-ui-store";
@@ -18,13 +18,13 @@ export function useClipEditor(clip: ClipData) {
     if (ui.selectedTrackId !== clip.trackId) {
       // ui.setSelectedTrackId(clip.trackId);
     }
-    ui.setEditingClipId(clip.id);
+    setEditingClip(clip.id);
     transportTimeAtOpen.current = getTransportPosition();
     seek(clip.startTime);
   };
 
   const close = () => {
-    useUIStore.getState().setEditingClipId(null);
+    setEditingClip(null);
     if (!useTransportStore.getState().isPlaying) {
       seek(transportTimeAtOpen.current);
     }

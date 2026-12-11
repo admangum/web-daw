@@ -87,7 +87,7 @@ A `Clip` holds `Sound`s (a MIDI note, a start time and a duration). For each sou
 | `AudioEffect`  | Abstract one-input/one-output wrapper; concrete: `GainEffect`, `PanEffect`, `FilterEffect`             |
 | `AudioSource`  | Abstract factory for single-use source nodes; concrete: `BufferSource`, `OscillatorSource`             |
 | `Instrument`   | Interface for note players (`play`, `load`, `getAudioBuffer`); concrete: `Sampler`                     |
-| `Clip`         | Timeline region: `{ id, trackId, startTime, duration, offset, sounds }`                                |
+| `Clip`         | Timeline region: `{ id, trackId, startTime, duration, offset, sounds, loop }`                          |
 | `Sound`        | A note event inside a clip: `{ id, clipId, startTime, duration, offset, midiNote }`                    |
 | `Scheduler`    | Look-ahead scheduling loop; fires clips onto tracks at the right time                                  |
 
@@ -96,8 +96,17 @@ A `Clip` holds `Sound`s (a MIDI note, a start time and a duration). For each sou
 Naive scheduling (`setInterval` calling `source.start()` in real time) drifts and causes audible jitter, and is throttled when the tab backgrounds. `Scheduler` uses the standard look-ahead pattern instead:
 
 - A `setInterval` timer fires every 25ms
-- On each tick, it looks ahead 100ms and schedules any clip whose `startTime` falls in that window, via `source.start(when)` using `AudioContext.currentTime` (never wall-clock time)
+- On each tick, it looks ahead 100ms and schedules every sound starting in that window, via `source.start(when)` using `AudioContext.currentTime` (never wall-clock time)
 - `Transport.getPosition()` derives position from `AudioContext.currentTime` on every call — position is never accumulated in JS, which is what keeps playback sample-accurate regardless of timer jitter
+
+### Looping
+
+There are two independent kinds of repetition, both over a region in beats:
+
+- _Transport loop_ (`Transport.setLoop`): the position wraps from the region's end to its start. Playback that begins before the region plays into it; at or after its end it carries on unlooped. Because the position repeats, the scheduler tracks its progress on `Transport.getElapsed()`, a clock that never wraps, and `Transport.getSpans()` turns a range of it into the timeline stretches that will be heard, one per pass.
+- _Clip loop_ (`Clip.loop`): the clip plays from its start to the region's end, then repeats the region until the clip ends. `Clip.getOccurrences()` returns each time a sound is heard.
+
+Sounds are cut off at the end of either region.
 
 ### AudioContext lifecycle
 
@@ -115,7 +124,12 @@ Solo/mute is cross-track (soloing one track must mute all others), so `Track` do
 
 ```ts
 export { AudioEngine, type EngineOptions } from "./engine/AudioEngine";
-export { Transport, type TransportState, type LoopRegion } from "./transport/Transport";
+export {
+  Transport,
+  type TransportState,
+  type TransportSpan,
+  type LoopRegion,
+} from "./transport/Transport";
 export { Track, type TrackOptions } from "./track/Track";
 export { Mixer } from "./track/Mixer";
 export { EffectsChain } from "./track/EffectsChain";
@@ -127,7 +141,7 @@ export {
 } from "./track/sources";
 export { AudioSource } from "./track/sources/AudioSource";
 export { AudioEffect, GainEffect, PanEffect, FilterEffect } from "./track/effects";
-export { Clip, type ClipOptions } from "./timeline/Clip";
+export { Clip, type ClipOptions, type SoundOccurrence } from "./timeline/Clip";
 export { Sound, type SoundOptions } from "./timeline/Sound";
 export { Scheduler } from "./timeline/Scheduler";
 export type { InstrumentDefinition, SampleURLMap } from "./instruments/types";
@@ -139,8 +153,9 @@ export { noteToMidiNote, midiNoteToNote } from "./utils/note";
 
 `AudioContext` doesn't exist in Node/Vitest. Rather than depend on a third-party mock package, `src/__tests__/fakeAudioContext.ts` hand-rolls minimal stand-ins (`FakeAudioContext`, `FakeGainNode`, `FakeBufferSourceNode`, …) with just enough surface area to unit-test graph wiring and time math:
 
-- `Transport` — position derivation, pause/resume, seek, loop wrap
-- `Clip` — `endTime`, `overlaps`
+- `Transport` — position derivation, pause/resume, seek, loop wrap and spans
+- `Clip` — `endTime`, `overlaps`, occurrences under a clip loop
+- `Scheduler` — start times across tempos, loop passes and seeks
 - `EffectsChain` — wiring order on insert/remove, gain restored after rewire
 - `Mixer` — solo/mute resolution across tracks
 
@@ -156,19 +171,21 @@ Depends on `audio-engine` via `"audio-engine": "workspace:*"`.
 
 | Store               | State                                                                                 |
 | ------------------- | ------------------------------------------------------------------------------------- |
-| `useProjectStore`   | `tracks: TrackData[]`, `clips: ClipData[]` (each with its `sounds`), project name/bpm |
-| `useTransportStore` | `isPlaying`, `loop`, `playbackPosition` (snapshot only — see below)                   |
+| `useProjectStore`   | `tracks: TrackData[]`, `clips: ClipData[]` (with `sounds`, `loop`), name, bpm, `loop` |
+| `useTransportStore` | `isPlaying`, `playbackPosition` (snapshot only — see below)                           |
 | `useUIStore`        | `selectedTrackId`, `editingTrackId`, `editingClipId`, `pixelsPerBeat`                 |
 
 Stores hold **plain serializable data only** — no `AudioNode`/`AudioBuffer`. `TrackData.instrumentId` is a key into the instrument catalog (`src/instruments/catalog.ts`), which maps it to an `InstrumentDefinition` that the engine turns into a live `Instrument`. Store actions are immutable (new arrays/objects), and components subscribe with selectors, using `useShallow` when a selector returns a new array or object.
 
-**Time is stored in beats.** `Clip.startTime`/`duration` and `Sound.startTime`/`duration`, the transport position and the loop region are all in beats, and the UI zoom is `pixelsPerBeat`. Seconds only exist at the Web Audio boundary: `Transport.toContextTime` and `Transport.beatsToSeconds` convert using the current bpm, and `Scheduler` converts the 100 ms lookahead into beats. (`Sound.offset`, the offset into a sample buffer, stays in seconds.) Because of this, changing the tempo is O(1): `sync.setBpm` updates `useProjectStore.bpm` and calls `Transport.setBpm`, which re-anchors at the current beat so playback stays continuous. No clip or sound data is rewritten, the engine graph isn't rebuilt, and clips and grid lines keep their pixel positions. Notes already queued in the current lookahead window play at the old tempo.
+**Time is stored in beats.** `Clip.startTime`/`duration` and `Sound.startTime`/`duration`, the transport position and the loop regions are all in beats, and the UI zoom is `pixelsPerBeat`. Seconds only exist at the Web Audio boundary: `Transport.toContextTime` and `Transport.beatsToSeconds` convert using the current bpm, and `Scheduler` converts the 100 ms lookahead into beats. (`Sound.offset`, the offset into a sample buffer, stays in seconds.) Because of this, changing the tempo is O(1): `sync.setBpm` updates `useProjectStore.bpm` and calls `Transport.setBpm`, which re-anchors at the current beat so playback stays continuous. No clip or sound data is rewritten, the engine graph isn't rebuilt, and clips and grid lines keep their pixel positions. Notes already queued in the current lookahead window play at the old tempo.
 
 ### Store/engine sync layer (`src/engine/sync.ts`)
 
 The **only** module allowed to translate between store state and the live `audio-engine` graph. Every mutation (`addTrack`, `setTrackVolume`, `setTrackInstrument`, `addClipAt`, `addSoundAt`, `play`, …) updates both the Zustand store and the engine in the same call. Components and other stores call these functions instead of reaching into `engine` or the stores' setters.
 
-Ordering: the engine is updated first, then the store, so a failure never leaves the store claiming something the engine didn't do. Clip and sound operations are the exception: they change the store first, then `pushClipsToEngine()` rebuilds the engine's clips from it. Nothing outside `src/engine/` imports the `engine` singleton, which a lint rule (`no-restricted-imports` in `.oxlintrc.json`) enforces. Read-only helpers such as `getTransportPosition()` are exported from `sync.ts` too.
+Ordering: the engine is updated first, then the store, so a failure never leaves the store claiming something the engine didn't do. Clip, sound and loop operations are the exception: they change the store first, then `pushClipsToEngine()` rebuilds the engine's clips from it.
+
+**Loops.** The song loop (`useProjectStore.loop`) and each clip's loop (`ClipData.loop`) are `{ enabled, start, end }`, set with `setSongLoop` and `setClipLoop`; there is no UI for them yet. Clip regions are absolute timeline beats, like sound start times, and move with the clip. An enabled clip loop repeats within the clip. The transport follows the edited clip's loop if enabled, otherwise the song's, so open and close the editor with `setEditingClip` rather than the UI store's setter. Nothing outside `src/engine/` imports the `engine` singleton, which a lint rule (`no-restricted-imports` in `.oxlintrc.json`) enforces. Read-only helpers such as `getTransportPosition()` are exported from `sync.ts` too.
 
 ### Playhead rendering
 
@@ -216,6 +233,7 @@ type Project = {
   bpm: number;
   tracks: TrackData[];
   clips: ClipData[];
+  loop: LoopSettings;
 };
 ```
 

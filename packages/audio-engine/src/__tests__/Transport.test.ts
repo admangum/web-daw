@@ -49,12 +49,74 @@ describe("Transport", () => {
 
   it("wraps position within the loop region", () => {
     const { ctx, transport } = setup();
-    transport.loop = { start: 4, end: 8 };
+    transport.setLoop({ start: 4, end: 8 });
 
     ctx.currentTime = 0;
     transport.play();
     ctx.currentTime = 9; // 5 beats past loop start of 4 -> wraps within a 4 beat loop
     expect(transport.getPosition()).toBeCloseTo(5);
+  });
+
+  describe("looping", () => {
+    it("plays into the loop from before its start", () => {
+      const { ctx, transport } = setup();
+      transport.setLoop({ start: 4, end: 8 });
+      transport.play();
+
+      ctx.currentTime = 2;
+      expect(transport.getPosition()).toBeCloseTo(2);
+    });
+
+    it("carries on unlooped from at or after the loop end", () => {
+      const { ctx, transport } = setup();
+      transport.setLoop({ start: 4, end: 8 });
+      transport.seek(8);
+      transport.play();
+
+      ctx.currentTime = 3;
+      expect(transport.getPosition()).toBeCloseTo(11);
+    });
+
+    it("keeps the position continuous when the loop changes during playback", () => {
+      const { ctx, transport } = setup();
+      transport.setLoop({ start: 0, end: 4 });
+      transport.play();
+      ctx.currentTime = 5; // wrapped once, now at beat 1
+
+      transport.setLoop(null);
+      expect(transport.getPosition()).toBeCloseTo(1);
+      expect(transport.getElapsed()).toBeCloseTo(5);
+
+      ctx.currentTime = 9;
+      expect(transport.getPosition()).toBeCloseTo(5);
+    });
+
+    it("ignores an empty region", () => {
+      const { transport } = setup();
+      transport.setLoop({ start: 4, end: 4 });
+      expect(transport.loop).toBeNull();
+    });
+
+    it("splits a range into one span per pass", () => {
+      const { transport } = setup();
+      transport.setLoop({ start: 2, end: 4 });
+      transport.play();
+
+      expect(transport.getSpans(1, 7)).toEqual([
+        { start: 1, end: 4, contextTime: 1, limit: 4 },
+        { start: 2, end: 4, contextTime: 4, limit: 4 },
+        { start: 2, end: 3, contextTime: 6, limit: 4 },
+      ]);
+    });
+
+    it("returns a single unlimited span without a loop", () => {
+      const { transport } = setup();
+      transport.play();
+
+      expect(transport.getSpans(1, 7)).toEqual([
+        { start: 1, end: 7, contextTime: 1, limit: Infinity },
+      ]);
+    });
   });
 
   it("stop resets position to 0", () => {
