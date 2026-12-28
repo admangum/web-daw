@@ -1,36 +1,58 @@
-import { useMemo, type ComponentProps } from "react";
+import { useId, useMemo, type ComponentProps } from "react";
 import type { ClipData } from "@/stores/types";
 import { useUIStore } from "@/stores/use-ui-store";
+import { SoundRect } from "./SoundRect";
 import { layoutSounds, SOUND_RECT_HEIGHT } from "./util/preview-layout";
-
-// Matches the `h-18` class applied to the clip in Clip.tsx.
-const CLIP_HEIGHT = 72;
 
 interface Props extends ComponentProps<"div"> {
   clip: ClipData;
+  clipHeight: number;
 }
-export function ClipContent({ clip, children, ...props }: Props) {
+export function ClipContent({ clip, clipHeight, children, ...props }: Props) {
   const pixelsPerBeat = useUIStore((s) => s.pixelsPerBeat);
-  const rects = useMemo(
-    () => layoutSounds(clip, pixelsPerBeat, CLIP_HEIGHT),
-    [clip, pixelsPerBeat]
+  const { inLoopRects, outsideLoopRects } = useMemo(
+    () => layoutSounds(clip, pixelsPerBeat, clipHeight),
+    [clip, clipHeight, pixelsPerBeat]
   );
+  const loopPatternId = useId();
+  const loopWidth = clip.loop.enabled ? (clip.loop.end - clip.loop.start) * pixelsPerBeat : 0;
+  const loopStartX = clip.loop.enabled ? clip.loop.start * pixelsPerBeat : 0;
+  const clipWidth = clip.duration * pixelsPerBeat;
 
   return (
     <div {...props}>
-      {rects.map((r) => (
-        <div
-          key={r.id}
-          className="pointer-events-none absolute px-0.5"
-          style={{
-            width: r.width,
-            height: SOUND_RECT_HEIGHT,
-            translate: `${r.x}px ${r.y}px`,
-          }}
-        >
-          <div className="pointer-events-none h-full w-full rounded-[1px] bg-slate-400" />
-        </div>
-      ))}
+      <svg width="100%" height="100%" className="pointer-events-none">
+        {clip.loop.enabled && (
+          <defs>
+            <pattern
+              id={loopPatternId}
+              patternUnits="userSpaceOnUse"
+              x={loopStartX}
+              y={0}
+              width={loopWidth}
+              height={clipHeight}
+              viewBox={`${loopStartX} 0 ${loopWidth} ${clipHeight}`}
+            >
+              {inLoopRects.map(({ id, ...r }) => (
+                <SoundRect key={id} {...r} height={SOUND_RECT_HEIGHT} />
+              ))}
+            </pattern>
+          </defs>
+        )}
+        {outsideLoopRects.map(({ id, ...r }) => (
+          <SoundRect key={id} {...r} height={SOUND_RECT_HEIGHT} />
+        ))}
+        {clip.loop.enabled && (
+          <rect
+            fill={`url(#${loopPatternId})`}
+            x={loopStartX}
+            y={0}
+            width={Math.max(0, clipWidth - loopStartX)}
+            height={clipHeight}
+            className="pointer-events-none"
+          />
+        )}
+      </svg>
       {children}
     </div>
   );

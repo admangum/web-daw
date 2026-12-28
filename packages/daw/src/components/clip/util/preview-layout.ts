@@ -21,11 +21,11 @@ export function layoutSounds(
   clip: ClipData,
   pixelsPerBeat: number,
   availableHeight: number
-): SoundRect[] {
+): { inLoopRects: SoundRect[]; outsideLoopRects: SoundRect[] } {
   const usableHeight = availableHeight - 2 * PREVIEW_PADDING;
   const maxRows = Math.floor((usableHeight + MIN_ROW_GAP) / (SOUND_RECT_HEIGHT + MIN_ROW_GAP));
   if (maxRows <= 0) {
-    return [];
+    return { inLoopRects: [], outsideLoopRects: [] };
   }
 
   const notes = [...new Set(clip.sounds.map((s) => s.midiNote))].sort((a, b) => b - a);
@@ -38,7 +38,9 @@ export function layoutSounds(
       ? PREVIEW_PADDING + (usableHeight - SOUND_RECT_HEIGHT) / 2
       : PREVIEW_PADDING + (row * (usableHeight - SOUND_RECT_HEIGHT)) / (rowCount - 1);
 
-  const rects: SoundRect[] = [];
+  const inLoopRects: SoundRect[] = [];
+  const outsideLoopRects: SoundRect[] = [];
+
   for (const sound of clip.sounds) {
     const row = rowByNote.get(sound.midiNote);
     const x = sound.startTime * pixelsPerBeat;
@@ -46,12 +48,23 @@ export function layoutSounds(
     if (row === undefined || x < 0 || x >= clipWidth) {
       continue;
     }
-    rects.push({
+
+    const rect = {
       id: sound.id,
       x,
       y: rowY(row),
       width: Math.max(SOUND_RECT_MIN_WIDTH, sound.duration * pixelsPerBeat),
-    });
+    };
+
+    if (clip.loop.enabled) {
+      if (sound.startTime < clip.loop.start) {
+        outsideLoopRects.push(rect);
+      } else if (sound.startTime < clip.loop.end) {
+        inLoopRects.push(rect);
+      }
+    } else {
+      outsideLoopRects.push(rect);
+    }
   }
-  return rects;
+  return { inLoopRects, outsideLoopRects };
 }
