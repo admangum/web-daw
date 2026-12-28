@@ -77,19 +77,19 @@ A `Clip` holds `Sound`s (a MIDI note, a start time and a duration). For each sou
 
 ### Key classes
 
-| Class          | Responsibility                                                                                         |
-| -------------- | ------------------------------------------------------------------------------------------------------ |
-| `AudioEngine`  | Creates/resumes `AudioContext`, owns transport, mixer, tracks, scheduler                               |
-| `Transport`    | Play, pause, stop, seek, BPM, loop region; position (in beats) derived from `AudioContext.currentTime` |
-| `Track`        | Instrument + effects chain + volume/mute gain stages; exposes `input`/`output`                         |
-| `Mixer`        | Owns cross-track solo/mute resolution and the master bus                                               |
-| `EffectsChain` | Ordered `AudioEffect[]`; rewires on insert/remove with click-safe gain ramping                         |
-| `AudioEffect`  | Abstract one-input/one-output wrapper; concrete: `GainEffect`, `PanEffect`, `FilterEffect`             |
-| `AudioSource`  | Abstract factory for single-use source nodes; concrete: `BufferSource`, `OscillatorSource`             |
-| `Instrument`   | Interface for note players (`play`, `load`, `getAudioBuffer`); concrete: `Sampler`                     |
-| `Clip`         | Timeline region: `{ id, trackId, startTime, duration, offset, sounds, loop }`                          |
-| `Sound`        | A note event inside a clip: `{ id, clipId, startTime, duration, offset, midiNote }`                    |
-| `Scheduler`    | Look-ahead scheduling loop; fires clips onto tracks at the right time                                  |
+| Class          | Responsibility                                                                                                           |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `AudioEngine`  | Creates/resumes `AudioContext`, owns transport, mixer, tracks, scheduler                                                 |
+| `Transport`    | Play, pause, stop, seek, BPM, loop region; position (in beats) derived from `AudioContext.currentTime`                   |
+| `Track`        | Instrument + effects chain + volume/mute gain stages; exposes `input`/`output`                                           |
+| `Mixer`        | Owns cross-track solo/mute resolution and the master bus                                                                 |
+| `EffectsChain` | Ordered `AudioEffect[]`; rewires on insert/remove with click-safe gain ramping                                           |
+| `AudioEffect`  | Abstract one-input/one-output wrapper; concrete: `GainEffect`, `PanEffect`, `FilterEffect`                               |
+| `AudioSource`  | Abstract factory for single-use source nodes; concrete: `BufferSource`, `OscillatorSource`                               |
+| `Instrument`   | Interface for note players (`play`, `load`, `getAudioBuffer`); concrete: `Sampler`                                       |
+| `Clip`         | Timeline region: `{ id, trackId, startTime, duration, offset, sounds, loop }`                                            |
+| `Sound`        | A note event inside a clip: `{ id, clipId, startTime, duration, offset, midiNote }`; `startTime` is relative to the clip |
+| `Scheduler`    | Look-ahead scheduling loop; fires clips onto tracks at the right time                                                    |
 
 ### Scheduling strategy (critical path)
 
@@ -104,7 +104,7 @@ Naive scheduling (`setInterval` calling `source.start()` in real time) drifts an
 There are two independent kinds of repetition, both over a region in beats:
 
 - _Transport loop_ (`Transport.setLoop`): the position wraps from the region's end to its start. Playback that begins before the region plays into it; at or after its end it carries on unlooped. Because the position repeats, the scheduler tracks its progress on `Transport.getElapsed()`, a clock that never wraps, and `Transport.getSpans()` turns a range of it into the timeline stretches that will be heard, one per pass.
-- _Clip loop_ (`Clip.loop`): the clip plays from its start to the region's end, then repeats the region until the clip ends. `Clip.getOccurrences()` returns each time a sound is heard.
+- _Clip loop_ (`Clip.loop`, relative to the clip's start): the clip plays from its start to the region's end, then repeats the region until the clip ends. `Clip.getOccurrences()` returns each time a sound is heard, on the timeline.
 
 Sounds are cut off at the end of either region.
 
@@ -185,7 +185,7 @@ The **only** module allowed to translate between store state and the live `audio
 
 Ordering: the engine is updated first, then the store, so a failure never leaves the store claiming something the engine didn't do. Clip, sound and loop operations are the exception: they change the store first, then `pushClipsToEngine()` rebuilds the engine's clips from it.
 
-**Loops.** The song loop (`useProjectStore.loop`) and each clip's loop (`ClipData.loop`) are `{ enabled, start, end }`, set with `setSongLoop` and `setClipLoop`; there is no UI for them yet. Clip regions are absolute timeline beats, like sound start times, and move with the clip. An enabled clip loop repeats within the clip. The transport follows the edited clip's loop if enabled, otherwise the song's, so open and close the editor with `setEditingClip` rather than the UI store's setter. Nothing outside `src/engine/` imports the `engine` singleton, which a lint rule (`no-restricted-imports` in `.oxlintrc.json`) enforces. Read-only helpers such as `getTransportPosition()` are exported from `sync.ts` too.
+**Loops.** The song loop (`useProjectStore.loop`) and each clip's loop (`ClipData.loop`) are `{ enabled, start, end }`, set with `setSongLoop` and `setClipLoop`; there is no UI for them yet. Sound start times and clip loop regions are relative to the clip's start, so moving a clip changes only its `startTime`; they are anchored to the left edge, so resizing from the left moves them with it, and sounds past the new duration are kept but not played. `applyActiveLoop` adds the clip's start when it hands the region to the transport. An enabled clip loop repeats within the clip. The transport follows the edited clip's loop if enabled, otherwise the song's, so open and close the editor with `setEditingClip` rather than the UI store's setter. Nothing outside `src/engine/` imports the `engine` singleton, which a lint rule (`no-restricted-imports` in `.oxlintrc.json`) enforces. Read-only helpers such as `getTransportPosition()` are exported from `sync.ts` too.
 
 ### Playhead rendering
 

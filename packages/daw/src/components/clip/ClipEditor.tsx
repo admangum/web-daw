@@ -45,15 +45,13 @@ export function ClipEditor({ clip, instrumentId, onCloseClick, style }: Props) {
   const onGridRowClick = (e: MouseEvent<HTMLDivElement>, rowId: string) => {
     e.stopPropagation();
     const midiNote = parseInt(rowId || "0", 10) as MidiNote;
-    const startTime =
-      clip.startTime +
-      snapToGrid({
-        clientX: e.clientX,
-        rectLeft: e.currentTarget.getBoundingClientRect().left,
-        pixelsPerStep,
-        pixelsPerBeat,
-        snapMethod: "floor",
-      });
+    const startTime = snapToGrid({
+      clientX: e.clientX,
+      rectLeft: e.currentTarget.getBoundingClientRect().left,
+      pixelsPerStep,
+      pixelsPerBeat,
+      snapMethod: "floor",
+    });
     // A new note is one grid step long.
     Sync.addSoundAt(clip.id, midiNote, startTime, pixelsPerStep / pixelsPerBeat);
   };
@@ -117,7 +115,7 @@ export function ClipEditor({ clip, instrumentId, onCloseClick, style }: Props) {
                       key={sound.id}
                       sound={sound}
                       pos={{
-                        x: (sound.startTime - clip.startTime) * pixelsPerBeat,
+                        x: sound.startTime * pixelsPerBeat,
                         y: 0,
                       }}
                       size={{

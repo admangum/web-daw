@@ -67,14 +67,14 @@ describe("Clip.getOccurrences", () => {
     new Clip({ id: "c1", trackId: "t1", startTime: 4, duration: 8, sounds, loop });
 
   it("plays each sound once without a loop", () => {
-    expect(heard(makeClip([sound(5), sound(11), sound(12)]))).toEqual([
+    expect(heard(makeClip([sound(1), sound(7), sound(8)]))).toEqual([
       [5, 0.5],
       [11, 0.5],
     ]);
   });
 
   it("repeats the loop region until the clip ends", () => {
-    expect(heard(makeClip([sound(5)], { start: 4, end: 7 }))).toEqual([
+    expect(heard(makeClip([sound(1)], { start: 0, end: 3 }))).toEqual([
       [5, 0.5],
       [8, 0.5],
       [11, 0.5],
@@ -82,7 +82,7 @@ describe("Clip.getOccurrences", () => {
   });
 
   it("plays sounds before the region once and skips those after it", () => {
-    const clip = makeClip([sound(4), sound(6), sound(9)], { start: 6, end: 8 });
+    const clip = makeClip([sound(0), sound(2), sound(5)], { start: 2, end: 4 });
 
     expect(heard(clip)).toEqual([
       [4, 0.5],
@@ -93,14 +93,14 @@ describe("Clip.getOccurrences", () => {
   });
 
   it("cuts a sound off at the loop end", () => {
-    expect(heard(makeClip([sound(5, 4)], { start: 4, end: 8 }))).toEqual([
+    expect(heard(makeClip([sound(1, 4)], { start: 0, end: 4 }))).toEqual([
       [5, 3],
       [9, 3],
     ]);
   });
 
   it("only returns occurrences starting in the requested range", () => {
-    const clip = makeClip([sound(4)], { start: 4, end: 6 });
+    const clip = makeClip([sound(0)], { start: 0, end: 2 });
 
     expect(heard(clip, 6, 10)).toEqual([
       [6, 0.5],
@@ -108,13 +108,21 @@ describe("Clip.getOccurrences", () => {
     ]);
   });
 
-  it("keeps repeating after the clip's start is trimmed past the region", () => {
-    // The region is beats 0-2 but the clip starts at 4.
-    expect(heard(makeClip([sound(1)], { start: 0, end: 2 }))).toEqual([
-      [5, 0.5],
-      [7, 0.5],
-      [9, 0.5],
+  it("keeps sound and loop times relative to the clip when it moves", () => {
+    const sounds = [sound(1)];
+    const loop = { start: 0, end: 2 };
+    const clip = makeClip(sounds, loop);
+    clip.startTime = 10;
+
+    expect(heard(clip)).toEqual([
       [11, 0.5],
+      [13, 0.5],
+      [15, 0.5],
+      [17, 0.5],
     ]);
+  });
+
+  it("plays nothing for sounds moved before the clip's start", () => {
+    expect(heard(makeClip([sound(-1)]))).toEqual([]);
   });
 });

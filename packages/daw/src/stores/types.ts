@@ -1,6 +1,6 @@
 import type { LoopRegion, MidiNote } from "audio-engine";
 
-/** A loop region in timeline beats, kept while looping is off. */
+/** A loop region in beats, kept while looping is off. A clip's is relative to the clip's start. */
 export interface LoopSettings extends LoopRegion {
   enabled: boolean;
 }

@@ -25,7 +25,7 @@ describe("layoutSounds", () => {
   });
 
   it("centers a single row", () => {
-    const [rect] = layoutSounds(clip([sound("a", 60, 2)]), PPS, HEIGHT);
+    const [rect] = layoutSounds(clip([sound("a", 60, 0)]), PPS, HEIGHT);
     expect(rect.y).toBe((HEIGHT - SOUND_RECT_HEIGHT) / 2);
   });
 
@@ -60,14 +60,14 @@ describe("layoutSounds", () => {
   });
 
   it("positions x relative to the clip and scales with pixelsPerSecond", () => {
-    const c = clip([sound("a", 60, 3.5)]);
+    const c = clip([sound("a", 60, 1.5)]);
     expect(layoutSounds(c, PPS, HEIGHT)[0].x).toBe(150);
     expect(layoutSounds(c, 200, HEIGHT)[0].x).toBe(300);
   });
 
   it("sizes width by duration with a minimum", () => {
     const rects = layoutSounds(
-      clip([sound("long", 60, 2, 1), sound("tiny", 62, 2, 0.001)]),
+      clip([sound("long", 60, 0, 1), sound("tiny", 62, 0, 0.001)]),
       PPS,
       HEIGHT
     );
@@ -76,12 +76,12 @@ describe("layoutSounds", () => {
   });
 
   it("skips sounds starting beyond the clip end", () => {
-    const rects = layoutSounds(clip([sound("a", 60, 2), sound("b", 60, 9)]), PPS, HEIGHT);
+    const rects = layoutSounds(clip([sound("a", 60, 0), sound("b", 60, 7)]), PPS, HEIGHT);
     expect(rects.map((r) => r.id)).toEqual(["a"]);
   });
 
   it("skips sounds starting before the clip start", () => {
-    const rects = layoutSounds(clip([sound("a", 60, 2), sound("b", 60, 1.5)]), PPS, HEIGHT);
+    const rects = layoutSounds(clip([sound("a", 60, 0), sound("b", 60, -0.5)]), PPS, HEIGHT);
     expect(rects.map((r) => r.id)).toEqual(["a"]);
   });
 });
