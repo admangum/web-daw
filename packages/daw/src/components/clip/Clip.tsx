@@ -80,17 +80,10 @@ export function Clip({ clip, instrumentId, onClick, pos, size, maxEndTime, ...pr
   };
 
   // While the clip is being dragged or resized, show the in-progress bounds instead of the
-  // stored ones. A moved clip's sounds shift with it.
+  // stored ones. Sounds are relative to the clip's left edge, so they need no change.
   const shownClip = useMemo(() => {
     if (resizePreview) return { ...clip, ...resizePreview };
-    if (movePreview !== null) {
-      const delta = movePreview - clip.startTime;
-      return {
-        ...clip,
-        startTime: movePreview,
-        sounds: clip.sounds.map((s) => ({ ...s, startTime: s.startTime + delta })),
-      };
-    }
+    if (movePreview !== null) return { ...clip, startTime: movePreview };
     return clip;
   }, [clip, resizePreview, movePreview]);
   let x = pos.x;

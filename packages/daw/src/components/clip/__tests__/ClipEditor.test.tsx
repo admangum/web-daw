@@ -65,7 +65,7 @@ describe("ClipEditor", () => {
     render();
     clickRow(50); // floors to the beat at 40px => 1 beat into the clip
 
-    expect(Sync.addSoundAt).toHaveBeenCalledWith("c1", expect.any(Number), 5, 1);
+    expect(Sync.addSoundAt).toHaveBeenCalledWith("c1", expect.any(Number), 1, 1);
   });
 
   it("snaps a new note to the grid step and makes it one step long", () => {
@@ -73,7 +73,7 @@ describe("ClipEditor", () => {
     render();
     clickRow(37); // floors to 30px => 0.75 beat into the clip
 
-    expect(Sync.addSoundAt).toHaveBeenCalledWith("c1", expect.any(Number), 4.75, 0.25);
+    expect(Sync.addSoundAt).toHaveBeenCalledWith("c1", expect.any(Number), 0.75, 0.25);
   });
 
   it("uses a triplet step length when triplets are on", () => {
@@ -82,7 +82,7 @@ describe("ClipEditor", () => {
     clickRow(30); // floors to 2 steps => 26.67px
 
     const [, , startTime, duration] = vi.mocked(Sync.addSoundAt).mock.calls[0]!;
-    expect(startTime).toBeCloseTo(4 + 2 / 3);
+    expect(startTime).toBeCloseTo(2 / 3);
     expect(duration).toBeCloseTo(1 / 3);
   });
 

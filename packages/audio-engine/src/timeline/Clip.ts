@@ -12,7 +12,7 @@ export interface ClipOptions {
   offset?: number;
   // buffer: AudioBuffer;
   sounds: Sound[];
-  /** Region repeated to fill the clip, in timeline beats. Omit or null to play straight through. */
+  /** Region repeated to fill the clip, in beats from the clip's start. Omit or null to play straight through. */
   loop?: LoopRegion | null;
 }
 
@@ -55,13 +55,16 @@ export class Clip {
   }
 
   /**
-   * The sounds starting within both `[from, to)` and the clip's window. A looping clip plays from
-   * its start to the loop end, then repeats the loop region until it ends: sounds before the region
-   * are heard once, sounds at or after its end are not heard, and sounds are cut off at its end.
+   * The sounds starting within both `[from, to)` (timeline beats) and the clip's window. Sound
+   * and loop times are relative to the clip's start; the occurrences returned are on the timeline.
+   * A looping clip plays from its start to the loop end, then repeats the loop region until it
+   * ends: sounds before the region are heard once, sounds at or after its end are not heard, and
+   * sounds are cut off at its end.
    */
   getOccurrences(from: number, to: number): SoundOccurrence[] {
-    const low = Math.max(from, this.startTime);
-    const high = Math.min(to, this.endTime);
+    const origin = this.startTime;
+    const low = Math.max(from - origin, 0);
+    const high = Math.min(to - origin, this.duration);
     const occurrences: SoundOccurrence[] = [];
     if (high <= low) return occurrences;
 
@@ -70,7 +73,7 @@ export class Clip {
       const { startTime, duration } = sound;
       if (!loop) {
         if (startTime >= low && startTime < high) {
-          occurrences.push({ sound, startTime, duration });
+          occurrences.push({ sound, startTime: origin + startTime, duration });
         }
         continue;
       }
@@ -85,7 +88,7 @@ export class Clip {
         if (time < low) continue;
         occurrences.push({
           sound,
-          startTime: time,
+          startTime: origin + time,
           duration: Math.min(duration, loop.end - startTime),
         });
       }

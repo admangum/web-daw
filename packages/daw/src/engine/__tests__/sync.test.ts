@@ -49,7 +49,7 @@ const makeClip = (overrides: Partial<ClipData> = {}): ClipData => ({
   duration: 5,
   offset: 0,
   sounds: [],
-  loop: { enabled: false, start: 4, end: 9 },
+  loop: { enabled: false, start: 0, end: 5 },
   ...overrides,
 });
 
@@ -201,14 +201,29 @@ describe("addSoundAt", () => {
 
 describe("resizeClip", () => {
   it("updates the clip's window and keeps its sounds, including ones now outside it", () => {
-    const sound = makeSound({ id: "late", startTime: 8 });
+    const sound = makeSound({ id: "late", startTime: 4 });
     useProjectStore.setState({ clips: [makeClip({ startTime: 4, duration: 5, sounds: [sound] })] });
 
-    resizeClip("c1", { startTime: 5, duration: 1 });
+    resizeClip("c1", { startTime: 4, duration: 1 });
 
     const clip = useProjectStore.getState().clips[0];
-    expect(clip).toMatchObject({ startTime: 5, duration: 1 });
+    expect(clip).toMatchObject({ startTime: 4, duration: 1 });
     expect(clip.sounds).toEqual([sound]);
+  });
+
+  it("anchors sounds and the loop region to the left edge when the start moves", () => {
+    const sound = makeSound({ id: "a", startTime: 2 });
+    const loop = { enabled: true, start: 1, end: 3 };
+    useProjectStore.setState({
+      clips: [makeClip({ startTime: 4, duration: 5, sounds: [sound], loop })],
+    });
+
+    resizeClip("c1", { startTime: 5, duration: 4 });
+
+    const clip = useProjectStore.getState().clips[0];
+    expect(clip).toMatchObject({ startTime: 5, duration: 4 });
+    expect(clip.sounds).toEqual([sound]); // plays at beat 7 now
+    expect(clip.loop).toEqual(loop);
   });
 
   it("pushes the updated clips to the engine", () => {
@@ -232,16 +247,16 @@ describe("resizeClip", () => {
 });
 
 describe("moveClip", () => {
-  it("moves the clip and shifts its sounds by the same amount", () => {
-    const a = makeSound({ id: "a", startTime: 4.5 });
-    const b = makeSound({ id: "b", startTime: 6 });
+  it("moves the clip without touching its clip-relative sounds", () => {
+    const a = makeSound({ id: "a", startTime: 0.5 });
+    const b = makeSound({ id: "b", startTime: 2 });
     useProjectStore.setState({ clips: [makeClip({ startTime: 4, duration: 5, sounds: [a, b] })] });
 
     moveClip("c1", 10);
 
     const clip = useProjectStore.getState().clips[0];
     expect(clip).toMatchObject({ startTime: 10, duration: 5 });
-    expect(clip.sounds.map((s) => s.startTime)).toEqual([10.5, 12]);
+    expect(clip.sounds.map((s) => s.startTime)).toEqual([0.5, 2]);
   });
 
   it("pushes the updated clips to the engine", () => {
@@ -358,11 +373,11 @@ describe("looping", () => {
     const other = makeClip({ id: "c2" });
     useProjectStore.setState({ clips: [makeClip(), other] });
 
-    setClipLoop("c1", { enabled: true, end: 6 });
+    setClipLoop("c1", { enabled: true, end: 2 });
 
-    expect(useProjectStore.getState().clips[0].loop).toEqual({ enabled: true, start: 4, end: 6 });
+    expect(useProjectStore.getState().clips[0].loop).toEqual({ enabled: true, start: 0, end: 2 });
     expect(useProjectStore.getState().clips[1]).toBe(other);
-    expect(lastEngineClip().loop).toEqual({ start: 4, end: 6 });
+    expect(lastEngineClip().loop).toEqual({ start: 0, end: 2 });
     expect(lastRegion()).toBeNull();
 
     setClipLoop("c1", { enabled: false });
@@ -377,7 +392,7 @@ describe("looping", () => {
 
   it("follows the edited clip's loop, then the song's once the editor closes", () => {
     useProjectStore.setState({
-      clips: [makeClip({ loop: { enabled: true, start: 4, end: 6 } })],
+      clips: [makeClip({ startTime: 4, loop: { enabled: true, start: 0, end: 2 } })],
     });
     setSongLoop({ enabled: true, start: 0, end: 8 });
 
@@ -400,13 +415,13 @@ describe("looping", () => {
 
   it("moves a clip's loop region with the clip", () => {
     useProjectStore.setState({
-      clips: [makeClip({ loop: { enabled: true, start: 5, end: 7 } })],
+      clips: [makeClip({ startTime: 4, loop: { enabled: true, start: 1, end: 3 } })],
     });
     useUIStore.setState({ editingClipId: "c1" });
 
     moveClip("c1", 10);
 
-    expect(useProjectStore.getState().clips[0].loop).toEqual({ enabled: true, start: 11, end: 13 });
+    expect(useProjectStore.getState().clips[0].loop).toEqual({ enabled: true, start: 1, end: 3 });
     expect(lastRegion()).toEqual({ start: 11, end: 13 });
   });
 });

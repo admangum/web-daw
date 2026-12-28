@@ -64,8 +64,13 @@ function applyActiveLoop(): void {
   const { clips, loop: songLoop } = useProjectStore.getState();
   const clipLoop = clips.find((c) => c.id === editingClipId)?.loop;
   const active = clipLoop?.enabled ? clipLoop : songLoop.enabled ? songLoop : null;
-  // A clip's region moves with the clip, which can carry its start below beat 0.
-  engine.transport.setLoop(active && { start: Math.max(0, active.start), end: active.end });
+  // A clip's region is relative to the clip, so it is placed on the timeline here. Resizing the
+  // clip can carry its start below beat 0.
+  const origin =
+    active === clipLoop ? (clips.find((c) => c.id === editingClipId)?.startTime ?? 0) : 0;
+  engine.transport.setLoop(
+    active && { start: Math.max(0, origin + active.start), end: origin + active.end }
+  );
 }
 
 function getStopPosition() {
@@ -158,35 +163,27 @@ export function addClipAt(trackId: string, startTime: number): void {
     duration,
     offset: 0,
     sounds: [],
-    loop: { enabled: false, start, end: start + duration },
+    loop: { enabled: false, start: 0, end: duration },
   };
   useProjectStore.getState().addClip(clip);
   pushClipsToEngine();
 }
 
 /**
- * Changes a clip's window on the timeline. Sounds keep their absolute start beats, so sounds
- * outside the new window are preserved but not played.
+ * Changes a clip's window on the timeline. Sounds and the loop region are anchored to the clip's
+ * left edge, so they move with it; sounds beyond the new duration are preserved but not played.
  */
 export function resizeClip(id: string, bounds: { startTime: number; duration: number }): void {
   useProjectStore.getState().updateClip(id, bounds);
   pushClipsToEngine();
+  applyActiveLoop();
 }
 
-/**
- * Moves a clip so it starts at `startTime`. Sounds and the loop region hold absolute beats, so they
- * shift by the same amount and keep their place within the clip.
- */
+/** Moves a clip so it starts at `startTime`. Sounds and the loop region are relative to the clip, so they go with it. */
 export function moveClip(id: string, startTime: number): void {
   const clip = useProjectStore.getState().clips.find((c) => c.id === id);
-  if (!clip) return;
-  const delta = startTime - clip.startTime;
-  if (delta === 0) return;
-  useProjectStore.getState().updateClip(id, {
-    startTime,
-    sounds: clip.sounds.map((s) => ({ ...s, startTime: s.startTime + delta })),
-    loop: { ...clip.loop, start: clip.loop.start + delta, end: clip.loop.end + delta },
-  });
+  if (!clip || startTime === clip.startTime) return;
+  useProjectStore.getState().updateClip(id, { startTime });
   pushClipsToEngine();
   applyActiveLoop();
 }
@@ -197,6 +194,7 @@ export function removeClip(id: string): void {
   applyActiveLoop();
 }
 
+/** Adds a sound to a clip. `startTime` is in beats from the clip's start. */
 export function addSoundAt(
   clipId: string,
   midiNote: MidiNote,
@@ -228,7 +226,7 @@ export function setSongLoop(patch: Partial<LoopSettings>): void {
 }
 
 /**
- * Turns a clip's loop on or off and/or changes its region, in timeline beats. While on, the region
+ * Turns a clip's loop on or off and/or changes its region, in beats from the clip's start. While on, the region
  * repeats to fill the clip, and the transport cycles over it while the clip is being edited.
  */
 export function setClipLoop(clipId: string, patch: Partial<LoopSettings>): void {

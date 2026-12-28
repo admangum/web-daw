@@ -3,9 +3,9 @@ import type { MidiNote } from "../types/note";
 export interface SoundOptions {
   id: string;
   clipId: string;
-  /** Position on the timeline, in beats. */
+  /** Position in beats from the start of its clip. */
   startTime: number;
-  /** Duration of the sound as placed on the timeline, in beats. */
+  /** Duration of the sound, in beats. */
   duration: number;
   /** Offset into the source buffer where playback should begin, in seconds (tempo-independent). */
   offset?: number;
