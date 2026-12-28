@@ -29,6 +29,8 @@ interface Props {
   instrumentId: InstrumentID;
 }
 
+const CLIP_HEIGHT = 72;
+
 const HANDLE_CLASS =
   "absolute inset-y-0 z-10 w-1.5 cursor-ew-resize touch-none hover:bg-slate-200/40";
 
@@ -105,12 +107,14 @@ export function Clip({ clip, instrumentId, onClick, pos, size, maxEndTime, ...pr
             onClick(clip, useUIStore.getState().editingClipId !== null);
           }}
           {...bodyProps}
-          className="absolute h-18 cursor-grab touch-none overflow-hidden bg-slate-800/80 transition-colors delay-100 duration-300 hover:bg-slate-700/80 active:cursor-grabbing active:bg-slate-700/80"
+          className="absolute cursor-grab touch-none overflow-hidden bg-slate-800/80 transition-colors delay-100 duration-300 hover:bg-slate-700/80 active:cursor-grabbing active:bg-slate-700/80"
           style={{
             translate: `${x}px var(--tw-translate-y)`,
             width,
+            height: CLIP_HEIGHT,
           }}
           clip={shownClip}
+          clipHeight={CLIP_HEIGHT}
         >
           {!isAnyClipEditing && (
             <>
