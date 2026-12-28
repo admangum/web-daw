@@ -269,3 +269,9 @@ export function seek(position: number): void {
 export function getTransportPosition(): number {
   return engine.transport.getPosition();
 }
+
+if (import.meta.env.DEV) {
+  window.sync = {
+    setClipLoop,
+  };
+}

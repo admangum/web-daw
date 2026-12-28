@@ -70,3 +70,7 @@ export const useProjectStore = create<ProjectState>((set) => ({
       };
     }),
 }));
+
+if (import.meta.env.DEV) {
+  window.useProjectStore = useProjectStore;
+}
