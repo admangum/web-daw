@@ -177,7 +177,7 @@ Depends on `audio-engine` via `"audio-engine": "workspace:*"`.
 
 Stores hold **plain serializable data only** — no `AudioNode`/`AudioBuffer`. `TrackData.instrumentId` is a key into the instrument catalog (`src/instruments/catalog.ts`), which maps it to an `InstrumentDefinition` that the engine turns into a live `Instrument`. Store actions are immutable (new arrays/objects), and components subscribe with selectors, using `useShallow` when a selector returns a new array or object.
 
-**Time is stored in beats.** `Clip.startTime`/`duration` and `Sound.startTime`/`duration`, the transport position and the loop regions are all in beats, and the UI zoom is `pixelsPerBeat`. Seconds only exist at the Web Audio boundary: `Transport.toContextTime` and `Transport.beatsToSeconds` convert using the current bpm, and `Scheduler` converts the 100 ms lookahead into beats. (`Sound.offset`, the offset into a sample buffer, stays in seconds.) Because of this, changing the tempo is O(1): `sync.setBpm` updates `useProjectStore.bpm` and calls `Transport.setBpm`, which re-anchors at the current beat so playback stays continuous. No clip or sound data is rewritten, the engine graph isn't rebuilt, and clips and grid lines keep their pixel positions. Notes already queued in the current lookahead window play at the old tempo.
+**Time is stored in beats.** `Clip.startTime`/`duration` and `Sound.startTime`/`duration`, the transport position and the loop regions are all in beats, and the UI zoom is `pixelsPerBeat`. Seconds appear only at the Web Audio boundary and in the ruler's labels: `Transport.toContextTime` and `Transport.beatsToSeconds` convert using the current bpm, `Scheduler` converts the 100 ms lookahead into beats, and `TimeRuler` derives pixels per second from bpm and `pixelsPerBeat`. (`Sound.offset`, the offset into a sample buffer, stays in seconds.) Because of this, changing the tempo is O(1): `sync.setBpm` updates `useProjectStore.bpm` and calls `Transport.setBpm`, which re-anchors at the current beat so playback stays continuous. No clip or sound data is rewritten, the engine graph isn't rebuilt, and clips and grid lines keep their pixel positions, while the ruler's time marks move. Notes already queued in the current lookahead window play at the old tempo.
 
 ### Store/engine sync layer (`src/engine/sync.ts`)
 
@@ -199,7 +199,7 @@ Ordering: the engine is updated first, then the store, so a failure never leaves
   <div id="main">
     <TimeRulerSpacer /> + <TrackHeader />*   ← name, instrument select, mute, solo
     <Timeline>
-      <TimeRuler />
+      <TimeRuler />              ← elapsed time (mm:ss), labels spaced by zoom and bpm
       <Grid>                     ← beat lines
         <GridRow><TrackLane />*  ← click empty lane to place a clip; click a clip to remove it
           <Clip />*              ← press and hold to open its editor
@@ -239,7 +239,7 @@ type Project = {
 
 **Deferred decisions worth flagging when this is built:**
 
-- _Tempo map_: there is a single project-wide `bpm` and a fixed 4/4 ruler. Tempo automation or meter changes would need a tempo map in `Transport` (beats ↔ seconds becomes piecewise, meaning no single formula would cover the entire timeline); stored beat positions wouldn't change.
+- _Tempo map_: there is a single project-wide `bpm` and no time signature. Tempo automation would need a tempo map in `Transport` (beats ↔ seconds becomes piecewise, meaning no single formula would cover the entire timeline), which `TimeRuler` would have to use too; stored beat positions wouldn't change.
 - _Undo/redo_: not in scope, but `useProjectStore` is kept flat/normalized so a temporal middleware (e.g. `zundo`) can be added later without a rewrite.
 
 ---
