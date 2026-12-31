@@ -23,7 +23,7 @@ export function GridRow({ id, enabled, className, style, onGridRowClick, childre
     <div
       onClick={onClick}
       style={style}
-      className={cx("relative flex w-full items-center", background, className)}
+      className={cx("relative box-border flex w-full items-center", background, className)}
     >
       {children}
     </div>
