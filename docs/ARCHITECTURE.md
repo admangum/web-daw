@@ -33,17 +33,17 @@ web-daw/
 │   │
 │   └── daw/                 # React DAW application
 │       ├── src/
-│       │   ├── components/  # ChannelRack, and one folder per area:
-│       │   │                #   timeline/ (Timeline, TimeRuler, TimeRulerSpacer, Playhead, constants)
-│       │   │                #   track/ (TrackHeader, TrackLane, TrackInstrumentSelector)
-│       │   │                #   clip/ (Clip, ClipEditor), piano/, grid/, sound/, transport/
+│       │   ├── components/  # one folder per area (plus ChannelRack, currently not rendered):
+│       │   │                #   layout/ (Quadrants), timeline/ (Timeline, TimeRuler, TimeRulerSpacer, Playhead, constants)
+│       │   │                #   track/ (TrackHeader, TrackLane, TrackInstrumentSelector, TrackSettings)
+│       │   │                #   clip/ (Clip, ClipContent, ClipEditor, move/resize hooks), piano/, grid/, sound/, transport/
 │       │   ├── engine/      # engine singleton, sync.ts adapter (buffer-cache.ts and synth.ts are currently unused)
 │       │   ├── hooks/       # usePixels, usePressAndHold
 │       │   ├── instruments/ # instrument catalog and bundled samples
 │       │   ├── shortcuts/   # keyboard shortcut definitions, key matching and the useShortcuts hook
 │       │   ├── stores/      # Zustand stores (useProjectStore, useTransportStore, useUIStore), one kebab-case file each
 │       │   ├── util/        # cx, snapToGrid, getGridIntervalBeats, cssVars
-│       │   ├── ui/          # Low level UI building blocks
+│       │   ├── ui/          # Low level UI building blocks (Button, Dialog, Select)
 │       │   │   └── icons/   # svg/ is the source; components/ and index.ts are generated (scripts/icons, runs in vite dev or `pnpm --filter daw icons`)
 │       │   └── main.tsx
 │       ├── package.json
@@ -169,11 +169,11 @@ Depends on `audio-engine` via `"audio-engine": "workspace:*"`.
 
 ### Zustand stores
 
-| Store               | State                                                                                 |
-| ------------------- | ------------------------------------------------------------------------------------- |
-| `useProjectStore`   | `tracks: TrackData[]`, `clips: ClipData[]` (with `sounds`, `loop`), name, bpm, `loop` |
-| `useTransportStore` | `isPlaying`, `playbackPosition` (snapshot only — see below)                           |
-| `useUIStore`        | `selectedTrackId`, `editingTrackId`, `editingClipId`, `pixelsPerBeat`                 |
+| Store               | State                                                                                                |
+| ------------------- | ---------------------------------------------------------------------------------------------------- |
+| `useProjectStore`   | `tracks: TrackData[]`, `clips: ClipData[]` (with `sounds`, `loop`), name, bpm, `loop`                |
+| `useTransportStore` | `isPlaying`, `playbackPosition` (snapshot only — see below)                                          |
+| `useUIStore`        | `selectedTrackId`, `editingTrackId`, `editingClipId`, `pixelsPerBeat`, `gridDivision`, `gridTriplet` |
 
 Stores hold **plain serializable data only** — no `AudioNode`/`AudioBuffer`. `TrackData.instrumentId` is a key into the instrument catalog (`src/instruments/catalog.ts`), which maps it to an `InstrumentDefinition` that the engine turns into a live `Instrument`. Store actions are immutable (new arrays/objects), and components subscribe with selectors, using `useShallow` when a selector returns a new array or object.
 
@@ -195,23 +195,34 @@ Ordering: the engine is updated first, then the store, so a failure never leaves
 
 ```
 <App>                            ← registers keyboard shortcuts (useShortcuts)
-  <TransportBar />               ← play/pause, stop, + Add Track, bpm input
+  <TransportBar />               ← project title, bpm input, play/pause, stop, grid step, add track
   <div id="main">
-    <TimeRulerSpacer /> + <TrackHeader />*   ← name, instrument select, mute, solo
-    <Timeline>
-      <TimeRuler />              ← elapsed time (mm:ss), labels spaced by zoom and bpm
-      <Grid>                     ← beat lines
-        <GridRow><TrackLane />*  ← click empty lane to place a clip; click a clip to remove it
-          <Clip />*              ← press and hold to open its editor
-        <Playhead />             ← rAF-driven, polls the transport position (not Zustand)
-      </Grid>
-    </Timeline>
+    <Quadrants>                  ← scrolling 2×2 grid with a frozen ruler row and header column
+      tl: <TimeRulerSpacer />
+      tr: <TimeRuler />          ← elapsed time (mm:ss), labels spaced by zoom and bpm
+      bl: <TrackHeader />*       ← name, instrument select, mute, solo
+      br: <Timeline>
+            <Grid>               ← grid step lines
+              <GridRow><TrackLane />*  ← click empty lane to place a clip
+                <Clip />*        ← click to remove, drag to move, drag an edge to resize, press and hold to edit
+              <Playhead />       ← rAF-driven, polls the transport position (not Zustand)
+            </Grid>
+          </Timeline>
+    </Quadrants>
   </div>
-  <ChannelRack />                ← panel for the selected track (placeholder)
+  <Dialog />                     ← help button and instructions
 </App>
 ```
 
-Pressing and holding a `Clip` (`usePressAndHold`) opens `ClipEditor` in a Radix dialog portaled into `#main`. `useClipEditor` handles the open/close choreography: select the clip's track, seek the transport to the clip, and restore the position on close unless playback is running. `ClipEditor` is a piano roll: a `Keyboard` that plays the track's instrument, and a `Grid` of rows (one per MIDI note) where clicking adds a `Sound` snapped to the beat and clicking a sound removes it. Clip material is note events played by the track's instrument; audio file import isn't implemented yet.
+### Layout
+
+`layout/Quadrants` is the shared scroll container of the arrangement view and the clip editor. It takes four slots (`tl`, `tr`, `bl`, `br`): the top row sticks vertically, the left column sticks horizontally and `br` scrolls both ways, so the ruler and the left column stay aligned with the content without any scroll syncing in JS. Each caller sets the column width and ruler row height through `className`. Scrollbars are hidden.
+
+### Clips and the clip editor
+
+A `Clip` draws a preview of its sounds (`ClipContent`). `useClipMove` and `useClipResize` show the new bounds while the pointer is dragging. Pressing and holding it (`usePressAndHold`) instead opens `ClipEditor` in a Radix dialog portaled into `#main`, and `useClipEditor` handles the open/close choreography: seek the transport to the clip, and restore the position on close unless playback is running.
+
+`ClipEditor` is a piano roll laid out with `Quadrants`: a `Keyboard` that plays the track's instrument, a `TimeRuler` whose labels start at 00:00, and a `Grid` of rows (one per MIDI note) where clicking adds a `Sound` one grid step long and clicking a sound removes it. Clip material is note events played by the track's instrument; audio file import isn't implemented yet.
 
 ### Conventions
 
@@ -283,5 +294,5 @@ Formatting is handled by Prettier (`format`/`format:check` scripts, root `.prett
 - `pnpm turbo build` — both packages build cleanly, no type errors
 - `pnpm turbo lint typecheck test` — clean across the workspace
 - `pnpm turbo dev` — `audio-engine` watch-rebuilds; `daw` hot-reloads
-- Manual, in a browser: open `daw`, click **+ Add Track**, click a lane to place a clip, press and hold the clip to open its editor, click grid rows to add notes, close it and press **Play** — notes sound at the correct position, the playhead moves smoothly, no console errors
+- Manual, in a browser: open `daw`, click a lane in the initial track (or add another) to place a clip, press and hold the clip to open its editor, click grid rows to add notes, close it and press **Play** — notes sound at the correct position, the playhead moves smoothly, no console errors
 - Known-fixed bug: `TrackLane`'s Zustand selector (`s.clips.filter(...)`) returned a new array reference every render, causing an infinite re-render loop ("Maximum update depth exceeded"). Fixed with `useShallow` from `zustand/react/shallow`.

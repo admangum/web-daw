@@ -43,7 +43,7 @@ export function TrackLane({ track, ...props }: Props) {
   return (
     <div
       {...props}
-      className={`relative h-18 shrink-0 border-b border-slate-700 ${bg}`}
+      className={`relative box-border h-18 shrink-0 border-b border-slate-800 ${bg}`}
       style={{
         width: TIMELINE_WIDTH_BEATS * pixelsPerBeat,
       }}

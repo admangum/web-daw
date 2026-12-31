@@ -74,7 +74,7 @@ export function Keyboard({
     <div
       role="group"
       aria-label="Piano keyboard"
-      className={cx("touch-pan-y overflow-x-hidden bg-slate-800/40 select-none", className)}
+      className={cx("bg-slate-1000 touch-pan-y overflow-x-hidden select-none", className)}
       onClick={(event) => event.stopPropagation()}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}

@@ -1,5 +1,6 @@
-import { ChannelRack } from "./components/ChannelRack";
+import { Quadrants } from "./components/layout/Quadrants";
 import { Timeline } from "./components/timeline/Timeline";
+import { TimeRuler } from "./components/timeline/TimeRuler";
 import { TimeRulerSpacer } from "./components/timeline/TimeRulerSpacer";
 import { TrackHeader } from "./components/track/TrackHeader";
 import { TransportBar } from "./components/transport/TransportBar";
@@ -13,23 +14,29 @@ function App() {
   useShortcuts(defaultShortcuts);
 
   return (
-    <div className="bg-slate-1000 flex h-screen flex-col text-slate-100">
+    <div className="bg-slate-1000 flex h-screen flex-col overflow-hidden text-slate-100">
       <TransportBar />
-      <div id="main" className="relative flex flex-1 overflow-y-scroll">
-        <div className="flex w-54 shrink-0 flex-col border-r border-slate-800">
-          <TimeRulerSpacer />
-          {tracks.length === 0 ? (
-            <div className="p-3 text-xs text-slate-400">
-              No tracks yet — add one from the transport bar.
+      <div id="main" className="relative flex-1 overflow-auto">
+        <Quadrants
+          className="grid-cols-[--spacing(54)_1fr] grid-rows-[--spacing(6)_1fr]"
+          tl={<TimeRulerSpacer />}
+          tr={<TimeRuler />}
+          br={<Timeline className="relative flex-1" />}
+          bl={
+            <div className="sticky left-0 flex w-54 shrink-0 flex-col border-r border-slate-800">
+              {tracks.length === 0 ? (
+                <div className="p-3 text-xs text-slate-400">
+                  No tracks yet — add one from the transport bar.
+                </div>
+              ) : (
+                tracks.map((track) => <TrackHeader key={track.id} track={track} />)
+              )}
             </div>
-          ) : (
-            tracks.map((track) => <TrackHeader key={track.id} track={track} />)
-          )}
-        </div>
-        <Timeline className="relative flex-1" />
+          }
+        />
       </div>
 
-      <ChannelRack />
+      {/* <ChannelRack /> */}
 
       {/* <TrackSettings /> */}
       <Dialog.Root>
