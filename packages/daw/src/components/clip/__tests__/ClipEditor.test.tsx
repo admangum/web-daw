@@ -35,7 +35,7 @@ function render(c: ClipData = clip) {
 
 /** Clicks the first note row at `clientX`, with the row's left edge at 0. */
 function clickRow(clientX: number) {
-  const row = container.querySelector<HTMLDivElement>("div.box-border.items-center.border-b")!;
+  const row = container.querySelector<HTMLDivElement>("div.box-border.items-center")!;
   row.getBoundingClientRect = () => ({ left: 0 }) as DOMRect;
   act(() => {
     row.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX }));

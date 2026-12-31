@@ -11,7 +11,7 @@ export function Grid({ spacing, className, children }: Props) {
     <div
       className={cx("relative", className)}
       style={{
-        backgroundImage: `repeating-linear-gradient(90deg, var(--color-slate-700) 0px, transparent 1px, transparent ${spacing}px)`,
+        backgroundImage: `repeating-linear-gradient(90deg, var(--color-slate-800) 0px, transparent 1px, transparent ${spacing}px)`,
       }}
     >
       {children}

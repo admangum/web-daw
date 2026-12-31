@@ -133,7 +133,7 @@ export function Clip({ clip, instrumentId, onClick, pos, size, maxEndTime, ...pr
         </ClipContent>
       </Dialog.Trigger>
       <Dialog.Content
-        className="size-full bg-transparent"
+        className="z-30 size-full bg-transparent"
         portalContainer={document.getElementById("main")}
       >
         <ClipEditor

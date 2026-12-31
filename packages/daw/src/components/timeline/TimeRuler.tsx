@@ -24,17 +24,16 @@ export function TimeRuler() {
   const marks = Array.from({ length: Math.ceil(TIMELINE_WIDTH_BEATS / bps) }, (_, i) => i);
   const markN = Math.ceil(MIN_PIXELS_PER_MARK / pixelsPerSecond);
   return (
-    <div
-      className="relative h-6 shrink-0 border-b border-slate-700"
-      style={{ width: TIMELINE_WIDTH_BEATS * pixelsPerBeat }}
-    >
+    <div className="relative h-6 border-b border-slate-700">
       {marks.map(
         (mark) =>
           mark % markN === 0 && (
             <div
               key={mark}
-              className="absolute flex h-full items-center border-l border-slate-800 align-middle text-[10px] text-slate-500"
-              style={{ transform: `translateX(${mark * pixelsPerSecond - 1}px)` }}
+              className="absolute h-full border-l border-slate-800 pt-1 align-middle text-[10px] text-slate-500"
+              style={{
+                transform: `translate(${mark * pixelsPerSecond - 1}px)`,
+              }}
             >
               <span className="ml-1">{formatTime(mark * 1000)}</span>
             </div>
